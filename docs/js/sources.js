@@ -1,4 +1,4 @@
-import { DISTRICTS } from "./districts.js?v=20261202120000";
+import { DISTRICTS } from "./districts.js?v=20261202140000";
 // All live data access lives here. Every source is free and open, no API keys in the browser.
 //  - Sentinel-2 L2A imagery: Microsoft Planetary Computer (STAC search + titiler statistics/tiles)
 //  - Soil: ISRIC SoilGrids 2.0 (250 m)
@@ -6,7 +6,7 @@ import { DISTRICTS } from "./districts.js?v=20261202120000";
 //  - Climate history: NASA POWER
 //  - Mandi prices: data/prices.json, refreshed daily by a GitHub Action from data.gov.in (Agmarknet)
 
-import { ARCGIS_KEY } from "./config.js?v=20261202120000";
+import { ARCGIS_KEY } from "./config.js?v=20261202140000";
 const STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
 const PCDATA = "https://planetarycomputer.microsoft.com/api/data/v1";
 
@@ -228,8 +228,15 @@ export function textureClass(sand, clay, silt) {
 export async function forecast(lat, lon) {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Asia%2FKolkata&forecast_days=10` +
     `&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code` +
-    `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,et0_fao_evapotranspiration,relative_humidity_2m_mean,weather_code`;
+    `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,et0_fao_evapotranspiration,relative_humidity_2m_mean,weather_code` +
+    `&hourly=temperature_2m,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,is_day&forecast_hours=72`;
   return getJSON(url);
+}
+// Daily reference evapotranspiration (FAO-56 Penman-Monteith, from Open-Meteo) and rain: the last 92 days and the next 8,
+// for the crop water balance since the last irrigation
+export async function waterDays(lat, lon) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Asia%2FKolkata&past_days=92&forecast_days=8&daily=et0_fao_evapotranspiration,precipitation_sum`;
+  return (await getJSON(url)).daily;
 }
 
 // 5 full years of monthly rainfall + temperature from NASA POWER

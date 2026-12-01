@@ -1,6 +1,6 @@
 // Recommendation engine: transparent, rule-based scoring. No black box —
 // every score component is shown to the farmer in the UI.
-import { CROPS, SEASONS } from "./crops.js?v=20261202120000";
+import { CROPS, SEASONS } from "./crops.js?v=20261202140000";
 
 // Which season is the farmer planning for, given today's month?
 export function upcomingSeason(month = new Date().getMonth() + 1) {
@@ -157,10 +157,10 @@ export function weatherAlerts(fc, lang) {
   const T = (en, hi) => (lang === "hi" ? hi : en);
   d.time.forEach((day, i) => {
     const tmin = d.temperature_2m_min[i], tmax = d.temperature_2m_max[i], rain = d.precipitation_sum[i], wind = d.wind_speed_10m_max[i], rh = d.relative_humidity_2m_mean?.[i];
-    const date = new Date(day).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short" });
+    const date = new Date(day).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
     if (tmin <= 3) A.push({ level: "high", date, text: T(`Frost risk (min ${tmin.toFixed(0)}°C). Give a light irrigation in the evening; protect mustard, potato and vegetables.`, `पाले का खतरा (न्यूनतम ${tmin.toFixed(0)}°C)। शाम को हल्की सिंचाई करें; सरसों, आलू और सब्ज़ियों को बचाएं।`) });
     if (tmax >= 40) A.push({ level: "high", date, text: T(`Severe heat (${tmax.toFixed(0)}°C). Irrigate early morning/evening; avoid spraying at midday.`, `तेज़ गर्मी (${tmax.toFixed(0)}°C)। सुबह/शाम सिंचाई करें; दोपहर में छिड़काव न करें।`) });
-    else if (tmax >= 34 && [2, 3].includes(new Date(day).getMonth())) A.push({ level: "medium", date, text: T(`Hot spell (${tmax.toFixed(0)}°C) during wheat grain filling — light irrigation helps.`, `गेहूं में दाना भरते समय गर्मी (${tmax.toFixed(0)}°C) — हल्की सिंचाई करें।`) });
+    else if (tmax >= 34 && [2, 3].includes(new Date(day).getUTCMonth())) A.push({ level: "medium", date, text: T(`Hot spell (${tmax.toFixed(0)}°C) during wheat grain filling — light irrigation helps.`, `गेहूं में दाना भरते समय गर्मी (${tmax.toFixed(0)}°C) — हल्की सिंचाई करें।`) });
     if (rain >= 50) A.push({ level: "high", date, text: T(`Heavy rain expected (${rain.toFixed(0)} mm). Clear field drains; postpone irrigation, fertilizer and spraying.`, `भारी बारिश संभव (${rain.toFixed(0)} मि.मी.)। नालियां साफ रखें; सिंचाई, खाद और छिड़काव टालें।`) });
     else if (rain >= 10) A.push({ level: "low", date, text: T(`Rain likely (${rain.toFixed(0)} mm) — skip irrigation, don't spray the day before.`, `बारिश संभव (${rain.toFixed(0)} मि.मी.) — सिंचाई न करें, एक दिन पहले छिड़काव न करें।`) });
     if (wind >= 30) A.push({ level: "medium", date, text: T(`Strong wind (${wind.toFixed(0)} km/h) — don't spray pesticides; risk of lodging if field is irrigated.`, `तेज़ हवा (${wind.toFixed(0)} कि.मी./घंटा) — दवा न छिड़कें; सिंचित खेत में फसल गिर सकती है।`) });
@@ -174,7 +174,7 @@ export function interpretSeries(series, lang) {
   const T = (en, hi) => (lang === "hi" ? hi : en);
   if (!series?.length) return [];
   const notes = [];
-  const inMonths = (r, ms) => ms.includes(new Date(r.date).getMonth() + 1);
+  const inMonths = (r, ms) => ms.includes(new Date(r.date).getUTCMonth() + 1);
   const peak = (ms) => Math.max(-1, ...series.filter((r) => inMonths(r, ms)).map((r) => r.ndvi));
   const rabiPeak = peak([1, 2, 3]);
   const kharifPeak = peak([8, 9, 10]);
@@ -197,7 +197,7 @@ export function interpretSeries(series, lang) {
   }
   if (series.length >= 3) {
     const a = series[series.length - 3].ndvi, b = last.ndvi;
-    const month = new Date(last.date).getMonth() + 1;
+    const month = new Date(last.date).getUTCMonth() + 1;
     if (b < a - 0.15 && ![3, 4, 10, 11].includes(month)) notes.push(T("NDVI dropped sharply in recent images outside harvest time — inspect the field for pest, disease or water stress.", "कटाई के समय के बिना हाल में NDVI तेज़ी से गिरा — कीट, रोग या पानी की कमी की जांच करें।"));
   }
   return notes;

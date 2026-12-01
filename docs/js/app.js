@@ -1,28 +1,29 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202120000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202120000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202120000";
-import * as Voice from "./voice.js?v=20261202120000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202120000";
-import * as Pheno from "./phenology.js?v=20261202120000";
-import { askIntent, cropInText } from "./ask.js?v=20261202120000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202120000";
-import * as Land from "./landtype.js?v=20261202120000";
-import * as Farmer from "./farmer.js?v=20261202120000";
-import * as Remote from "./remote.js?v=20261202120000";
-import * as Dir from "./directory.js?v=20261202120000";
-import * as Planner from "./planner.js?v=20261202120000";
-import * as Doctor from "./doctor.js?v=20261202120000";
-import * as Field from "./field.js?v=20261202120000";
-import * as RS from "./rs.js?v=20261202120000";
-import * as src from "./sources.js?v=20261202120000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202120000";
-import * as card from "./soilcard.js?v=20261202120000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202120000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202120000";
-import * as A from "./art.js?v=20261202120000";
-import * as Scene from "./scene.js?v=20261202120000";
-import * as Sown from "./sown.js?v=20261202120000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202120000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202140000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202140000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202140000";
+import * as Voice from "./voice.js?v=20261202140000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202140000";
+import * as Pheno from "./phenology.js?v=20261202140000";
+import { askIntent, cropInText } from "./ask.js?v=20261202140000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202140000";
+import * as Land from "./landtype.js?v=20261202140000";
+import * as Farmer from "./farmer.js?v=20261202140000";
+import * as Remote from "./remote.js?v=20261202140000";
+import * as Dir from "./directory.js?v=20261202140000";
+import * as Planner from "./planner.js?v=20261202140000";
+import * as Doctor from "./doctor.js?v=20261202140000";
+import * as Field from "./field.js?v=20261202140000";
+import * as RS from "./rs.js?v=20261202140000";
+import * as src from "./sources.js?v=20261202140000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202140000";
+import * as card from "./soilcard.js?v=20261202140000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202140000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202140000";
+import * as A from "./art.js?v=20261202140000";
+import * as Work from "./fieldwork.js?v=20261202140000";
+import * as Scene from "./scene.js?v=20261202140000";
+import * as Sown from "./sown.js?v=20261202140000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202140000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -634,7 +635,7 @@ function renderLegend() {
   box.innerHTML = keys.map((k) => { const g = RS.LEGENDS[k]; return `<div class="lg"><span>${L_(g.lo)}</span><div class="ramp" style="background:${g.ramp}"></div><span>${L_(g.hi_)}</span></div>`; }).join("");
 }
 const VIEW_CHIPS = [["none", "image", { en: "Sharp photo", hi: "साफ़ फोटो" }], ["true", "satellite", { en: "Latest image", hi: "ताज़ा तस्वीर" }], ["ndvi", "leaf", { en: "Crop health", hi: "फसल सेहत" }]];
-const monthYear = (iso) => new Date(iso).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric" });
+const monthYear = (iso) => new Date(iso).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const dayMonth = (iso) => new Date(iso).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const daysAgo = (iso) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 864e5));
 const agoText = (iso) => { const d = daysAgo(iso); return d === 0 ? T2("today", "आज") : d === 1 ? T2("yesterday", "कल") : T2(`${d} days ago`, `${d} दिन पहले`); };
@@ -941,7 +942,7 @@ function verdicts(r) {
     else if (n < 0.6) { level = "good"; big = T2("Crop is fine", "फसल ठीक है"); text = T2("The crop is growing with medium strength.", "फसल ठीक-ठाक बढ़ रही है।"); }
     else { level = "good"; big = T2("Crop is very good", "फसल बहुत अच्छी है"); text = T2("Dense, healthy green crop.", "घनी और हरी-भरी फसल है।"); }
     // in the sowing weeks a thin green cover is a young crop, not a weak one
-    const seasonNow = Pheno.seasonOf(latest.date).id, sowingTime = (SEASONS[seasonNow]?.sow || []).includes(new Date(latest.date).getMonth() + 1);
+    const seasonNow = Pheno.seasonOf(latest.date).id, sowingTime = (SEASONS[seasonNow]?.sow || []).includes(new Date(latest.date).getUTCMonth() + 1);
     if (n >= 0.2 && n < 0.4 && !rising && sowingTime) { level = "info"; big = T2("Crop is small or just coming up", "फसल अभी छोटी है या जम रही है"); text = T2("It is sowing time, so little green cover is normal. Look again in 10 to 15 days.", "अभी बुवाई का समय है, इसलिए हरियाली कम होना सामान्य है। 10 से 15 दिन में दोबारा देखें।"); }
     if (n >= 0.2 && diff < -0.1) { level = "warn"; text += " " + T2("It is weaker than the fields around it.", "यह आसपास के खेतों से कमज़ोर है।"); }
     else if (n >= 0.2 && diff > 0.1) text += " " + T2("It is better than the fields around it.", "यह आसपास के खेतों से बेहतर है।");
@@ -963,7 +964,7 @@ function verdicts(r) {
     if (n >= 0.3 && latest.ndmi != null && latest.ndmi < -0.05) { wl = "warn"; wb = T2("Crop needs water", "फसल को पानी चाहिए"); wt = T2("Moisture in the crop is low. Irrigate soon.", "फसल में नमी कम है। जल्दी सिंचाई करें।"); }
     else if (n < 0.3) { wl = wet != null && wet < 0.3 ? "warn" : "info"; wb = wet != null ? (wet < 0.3 ? T2("Soil is dry", "मिट्टी सूखी है") : wet < 0.6 ? T2("Soil has some moisture", "मिट्टी में नमी है") : T2("Soil is wet", "मिट्टी गीली है")) : T2("No crop to check", "फसल नहीं है"); wt = wet != null ? T2(`NASA shows soil in your area is ${Math.round(wet * 100)}% wet at root depth.`, `NASA के अनुसार आपके इलाके की मिट्टी में जड़ों की गहराई पर ${Math.round(wet * 100)}% नमी है।`) : ""; }
     if (rain3 >= 10) wt += " " + T2(`Rain of about ${Math.round(rain3)} mm is expected in 3 days: hold irrigation.`, `अगले 3 दिन में लगभग ${Math.round(rain3)} मि.मी. बारिश आ सकती है: अभी सिंचाई रोकें।`);
-    const month = new Date(latest.date).getMonth() + 1;
+    const month = new Date(latest.date).getUTCMonth() + 1;
     if (latest.ndmi != null && latest.ndmi > 0.3 && n < 0.25 && month !== 6 && month !== 7) { wl = "warn"; wb = T2("Water may be standing in the field", "खेत में पानी भरा हो सकता है"); wt = T2("The satellite sees a very wet surface with little crop. If water is standing, drain it.", "सैटेलाइट को बहुत गीली सतह और कम फसल दिख रही है। अगर पानी खड़ा है तो निकासी करें।"); }
     V.push({ key: "water", icon: "droplets", level: wl, title: T2("Water", "पानी"), big: wb, text: wt.trim(), foot: wet != null ? `NASA POWER, ${fmtDate(r.wet.date)}` : "" });
   } else V.push({ key: "crop", icon: "leaf", level: "info", title: T2("Crop health", "फसल की सेहत"), big: T2("No clear image", "साफ़ तस्वीर नहीं मिली"), text: t("cloudy"), foot: "" });
@@ -1040,7 +1041,7 @@ async function answer(kind, text) {
     if (!d) return T2("The forecast did not load.", "मौसम का पूर्वानुमान नहीं खुला।");
     const i = d.precipitation_sum.findIndex((x) => x >= 2);
     if (i < 0) return T2("No rain is expected in the next 10 days.", "अगले 10 दिन में बारिश की उम्मीद नहीं है।");
-    const day = new Date(d.time[i]).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long" });
+    const day = new Date(d.time[i]).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
     return T2(`Rain is likely on ${day}: about ${Math.round(d.precipitation_sum[i])} mm. Over the next 7 days about ${Math.round(sum(7))} mm in all.`, `${day} को बारिश हो सकती है: लगभग ${Math.round(d.precipitation_sum[i])} मि.मी.। अगले 7 दिन में कुल लगभग ${Math.round(sum(7))} मि.मी.।`);
   };
   if (kind === "rain") return rainLine() + " " + T2("A forecast can change; look again in a day or two.", "पूर्वानुमान बदल सकता है; एक-दो दिन में दोबारा देखें।");
@@ -1244,6 +1245,7 @@ function sownGrowingCard(r, today) {
       </form>
     </details>
     ${r.inputs.length ? `<ul class="sw-list">${r.inputs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map((e) => `<li><span class="sw-li-ic" style="background:${KIND_TONE[e.kind]}">${ic(Sown.KINDS[e.kind].icon)}</span><span class="sw-li-t"><b>${L_(Sown.KINDS[e.kind])}</b><small>${fmtDate(e.date)}${sownEntryText(e) ? " · " + esc(sownEntryText(e)) : ""}</small></span>${+e.cost > 0 ? `<span class="sw-li-c">${rupee(+e.cost)}</span>` : ""}<button type="button" class="linkbtn" data-edrop="${e.id}" aria-label="${T2("Remove", "हटाएं")}">${ic("x")}</button></li>`).join("")}</ul>` : `<p class="hint">${T2("Nothing added yet. Add the seed, each fertiliser, irrigation and spray as you go, with its cost.", "अभी कुछ नहीं जोड़ा। बीज, हर खाद, सिंचाई और छिड़काव उसके खर्च के साथ जोड़ते रहें।")}</p>`}
+    <div class="sw-work" data-work="${r.id}" hidden></div>
     ${methodsBlock(r)}
     <details class="sw-harv"><summary>${ic("wheat")}${T2("Crop harvested? Close this season", "फसल कट गई? यह मौसम बंद करें")}</summary>
       <form class="sw-hform"><div class="sw-grid">
@@ -1376,6 +1378,7 @@ function renderCrops() {
     const y = window.scrollY; renderCrops(); window.scrollTo(0, y);
   }));
   $$("#cropsBox [data-see]").forEach((b) => (b.onclick = () => openTech(b.dataset.see)));
+  fillWork();
   $$("#cropsBox [data-useit]").forEach((b) => (b.onclick = () => {
     if (!farmMethods.includes(b.dataset.useit)) farmMethods.push(b.dataset.useit);
     saveFarmMethods(); toast(T2("Marked as a method you use. The next suggestion takes its place.", "आपके तरीकों में जोड़ा। उसकी जगह अगला सुझाव आएगा।"), 3000);
@@ -2275,11 +2278,13 @@ async function renderWeather() {
   const al = weatherAlerts(fc, lang);
   const icFor = (l) => (l === "high" ? "triangle-alert" : l === "medium" ? "circle-alert" : "info");
   $("#alerts").innerHTML = al.length ? al.map((a) => `<div class="alert ${a.level}">${ic(icFor(a.level))}<span><b>${esc(a.date)}:</b> ${esc(a.text)}</span></div>`).join("") : `<p class="ok">${ic("circle-check")}${t("noAlerts")}</p>`;
+  $("#sprayCard")?.remove();
+  $("#alerts").insertAdjacentHTML("afterend", sprayCardHTML(fc));
   const d = fc.daily;
   $("#forecast").innerHTML = d.time.map((day, i) => {
     const w = wIcon(d.weather_code[i]);
     return `<div class="day">
-      <div class="d">${new Date(day).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short" })}</div>
+      <div class="d">${new Date(day).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}</div>
       ${ic(w, w === "sun" ? "sun" : "")}
       <div class="t">${Math.round(d.temperature_2m_max[i])}° <small>${Math.round(d.temperature_2m_min[i])}°</small></div>
       <div class="m">${t("rain")} ${d.precipitation_sum[i].toFixed(1)} mm, ${d.precipitation_probability_max[i] ?? "-"}%</div>
@@ -2839,6 +2844,8 @@ function renderHome() {
   if (state.forecast && state.forecastFor && Math.abs(state.forecastFor.lat - d.lat) < 0.6 && Math.abs(state.forecastFor.lon - d.lon) < 0.6) {
     const al = weatherAlerts(state.forecast, getLang()), top = al.find((a) => a.level === "high") || al.find((a) => a.level === "medium") || al[0];
     rows.push(["weather", "cloud-sun", top ? "warn" : "good", T2("Weather", "मौसम"), top ? top.text : T2("No weather warning for the coming days.", "आने वाले दिनों के लिए मौसम की कोई चेतावनी नहीं।")]);
+    const sp = sprayInfo(state.forecast);
+    if (sp) rows.push(["weather", "wind", sp.wins.length ? "good" : "warn", T2("Spraying", "छिड़काव"), sp.wins.length ? T2(`Next good time: ${winText(sp.wins[0])}`, `अगला अच्छा समय: ${winText(sp.wins[0])}`) : T2("No good time to spray in the next 2 days.", "अगले 2 दिन में छिड़काव का अच्छा समय नहीं।")]);
   } else {
     rows.push(["weather", "cloud-sun", "info", T2("Weather", "मौसम"), T2("Reading the forecast", "पूर्वानुमान देख रहे हैं")]);
     if (!state.homeFc) { state.homeFc = true; src.forecast(d.lat, d.lon).then((fc) => { state.forecast = fc; state.forecastFor = { lat: d.lat, lon: d.lon, label: L_(d) }; stripSky(); if (state.tab === "home") renderHome(); }).catch(() => {}).finally(() => (state.homeFc = false)); }
@@ -2951,9 +2958,14 @@ function renderSell() {
     ${msg ? `<div class="card"><h3>${ic("share-2")}${T2("Your offer", "आपकी पेशकश")}</h3><textarea id="slText" rows="4">${esc(msg)}</textarea><div class="row wrap"><button type="button" class="btn" id="slSend">${ic("share-2")}${T2("Send on WhatsApp", "WhatsApp पर भेजें")}</button><button type="button" class="btn line" id="slCopy">${ic("copy")}${T2("Copy", "कॉपी करें")}</button><button type="button" class="btn line" id="slClear">${ic("trash-2")}${T2("Clear", "मिटाएं")}</button></div><p class="hint">${T2("Send it to buyers, traders or an FPO you know. The app publishes nothing.", "इसे अपने जानने वाले खरीदारों, व्यापारियों या FPO को भेजें। ऐप कुछ नहीं छापता।")}</p></div>` : `<p class="hint">${T2("Fill in the crop and the quantity to see your offer.", "अपनी पेशकश देखने के लिए फसल और मात्रा भरें।")}</p>`}
     <h3 class="sec">${T2("Ways to reach buyers", "खरीदार तक पहुँचने के रास्ते")}</h3><div class="card"><ul class="plain">
       <li><b>e-NAM</b>: ${T2("the national online mandi. The Haryana mandi board says 81 of the state's mandis are linked to it. Registration is at your mandi.", "देश की ऑनलाइन मंडी। हरियाणा मंडी बोर्ड के अनुसार राज्य की 81 मंडियाँ इससे जुड़ी हैं। पंजीकरण आपकी मंडी में होता है।")}</li>
-      <li><b>${T2("Government buying at MSP", "MSP पर सरकारी खरीद")}</b>: ${T2("needs registration on Meri Fasal Mera Byora before the season.", "इसके लिए मौसम से पहले 'मेरी फसल मेरा ब्योरा' पर पंजीकरण चाहिए।")}</li>
+      <li><b>${T2("Government buying at MSP", "MSP पर सरकारी खरीद")}</b>: ${T2("in three steps.", "तीन कदम में।")}
+        <ol class="mspsteps">
+          <li>${T2("Register the crop on Meri Fasal Mera Byora (fasal.haryana.gov.in) every season, from your phone or at the Common Service Centre / Atal Seva Kendra. Without it the crop cannot be sold at MSP.", "हर मौसम में फसल 'मेरी फसल मेरा ब्योरा' (fasal.haryana.gov.in) पर दर्ज करें, अपने फ़ोन से या कॉमन सर्विस सेंटर / अटल सेवा केंद्र पर। इसके बिना MSP पर फसल नहीं बिकती।")}</li>
+          <li>${T2("At procurement time, make the mandi gate pass yourself in the e-Kharid app or on ekharid.haryana.gov.in, then take the crop to the mandi.", "खरीद के समय मंडी का गेट पास ख़ुद e-Kharid ऐप या ekharid.haryana.gov.in पर बनाएं, फिर फसल मंडी ले जाएं।")}</li>
+          <li>${T2("After the sale, check your J-form and payment on e-Kharid with your registration ID or mobile number. The state says payment goes straight to the bank account.", "बिक्री के बाद अपना J-फॉर्म और भुगतान e-Kharid पर पंजीकरण ID या मोबाइल नंबर से देखें। राज्य के अनुसार भुगतान सीधे बैंक खाते में आता है।")}</li>
+        </ol></li>
       <li><b>FPO</b>: ${T2("a farmers' company that sells for its members.", "किसानों की अपनी कंपनी, जो अपने सदस्यों के लिए बेचती है।")}</li></ul>
-      <div class="row wrap">${ext("https://enam.gov.in", "e-NAM")}${ext("https://fasal.haryana.gov.in", T2("Meri Fasal Mera Byora", "मेरी फसल मेरा ब्योरा"))}<button type="button" class="btn line" data-go="fpo">${ic("users")}FPO</button></div></div>
+      <div class="row wrap">${ext("https://enam.gov.in", "e-NAM")}${ext("https://fasal.haryana.gov.in", T2("Meri Fasal Mera Byora", "मेरी फसल मेरा ब्योरा"))}${ext("https://ekharid.haryana.gov.in", "e-Kharid")}<button type="button" class="btn line" data-go="fpo">${ic("users")}FPO</button></div></div>
     <div class="card rowlist">${Remote.enabled() ? rowLink("board", "users", T2("Put this on the buyers and sellers board", "इसे खरीदार और बेचने वालों की सूची में डालें"), T2("Shown to everyone after it is checked", "जांच के बाद सबको दिखेगी")) : ""}${rowLink("ledger", "list-checks", T2("After the sale: record the payment", "बिक्री के बाद: भुगतान का हिसाब लिखें"), "")}${rowLink("store", "tractor", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"), "")}</div>`;
   const keep = () => { sellDraft = { cropId: $("#slCrop").value || null, name: $("#slName").value.trim(), variety: $("#slVariety").value.trim(), qty: +$("#slQty").value || null, grade: $("#slGrade").value.trim(), harvest: $("#slHarvest").value, price: +$("#slPrice").value || null }; try { localStorage.setItem("km-sell", JSON.stringify(sellDraft)); } catch {} };
   $$("#sellForm input, #sellForm select").forEach((el) => (el.onchange = () => { if (el.id === "slDistrict") setDistrict(el.value); keep(); renderSell(); }));
@@ -3235,6 +3247,57 @@ const GO_PIC = {
 const pic = (name) => `<svg class="pic" aria-hidden="true"><use href="#p-${name}"/></svg>`;
 const picFor = (go, icon) => (GO_PIC[go] ? pic(GO_PIC[go][0]) : ic(icon));
 const picTone = (go) => (GO_PIC[go] ? `pt pt-${GO_PIC[go][1]}` : "");
+/* ---------------- field work: spray hours, crop water, this week for wheat ---------------- */
+const istNow = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 16);
+const hourWord = (iso) => { const h = +iso.slice(11, 13); return getLang() === "hi" ? `${h}:00` : `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`; };
+const dayWord = (iso) => { const d = iso.slice(0, 10), t = istNow().slice(0, 10); const tm = new Date(Date.parse(t) + 864e5).toISOString().slice(0, 10);
+  return d === t ? T2("Today", "आज") : d === tm ? T2("Tomorrow", "कल") : new Date(d).toLocaleDateString(getLang() === "hi" ? "hi-IN" : "en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }); };
+const winText = (w) => `${dayWord(w.from)} ${hourWord(w.from)}–${hourWord(new Date(Date.parse(w.to + ":00Z") + 3600e3).toISOString().slice(0, 16))}`;
+const WHY = { dark: { en: "dark", hi: "अंधेरा" }, rain: { en: "rain in the next 4 hours", hi: "अगले 4 घंटे में बारिश" }, windy: { en: "too windy", hi: "तेज़ हवा" }, gusty: { en: "gusty", hi: "झोंकेदार हवा" }, calm: { en: "too calm (spray drifts)", hi: "हवा बिल्कुल नहीं (दवा भटकती है)" }, hot: { en: "too hot", hi: "बहुत गर्मी" } };
+function sprayInfo(fc) {
+  if (!fc?.hourly) return null;
+  const hours = Work.sprayHours(fc.hourly, istNow(), 48);
+  return hours.length ? { hours, wins: Work.sprayWindows(hours) } : null;
+}
+function sprayCardHTML(fc) {
+  const sp = sprayInfo(fc); if (!sp) return "";
+  const { hours, wins } = sp, cur = hours[0];
+  const cells = hours.map((h, i) => `<i class="sp-${h.status}" title="${esc(`${dayWord(h.time)} ${hourWord(h.time)}: ${h.why.map((x) => L_(WHY[x])).join(", ") || T2("good", "अच्छा")}`)}">${i % 6 === 0 ? `<span>${hourWord(h.time)}</span>` : ""}</i>`).join("");
+  return `<section class="card spraycard" id="sprayCard"><h3>${ic("wind")}${T2("Best time to spray", "छिड़काव का सबसे अच्छा समय")}</h3>
+    ${wins.length ? `<ul class="sp-wins">${wins.slice(0, 3).map((w) => `<li class="${w.status}"><b>${esc(winText(w))}</b><span>${w.status === "good" ? T2("good", "अच्छा") : T2("possible, wind very light", "हो सकता है, हवा बहुत हल्की")}</span></li>`).join("")}</ul>`
+      : `<p class="vcaution">${ic("circle-alert")}<span>${T2("No good time to spray in the next 2 days. Wait if you can.", "अगले 2 दिन में छिड़काव का अच्छा समय नहीं है। हो सके तो रुकें।")}</span></p>`}
+    <div class="sp-strip" role="img" aria-label="${T2("Spraying conditions for the next 48 hours", "अगले 48 घंटे में छिड़काव की स्थिति")}">${cells}</div>
+    <p class="sp-leg"><span><i class="sp-good"></i>${T2("Good", "अच्छा")}</span><span><i class="sp-fair"></i>${T2("Possible", "हो सकता है")}</span><span><i class="sp-no"></i>${T2("Do not spray", "छिड़काव न करें")}</span></p>
+    <p class="hint">${T2("Right now", "अभी")}: ${cur.status === "good" ? T2("good", "अच्छा") : esc(cur.why.map((x) => L_(WHY[x])).join(", "))}${cur.wind != null ? ` · ${T2("wind", "हवा")} ${Math.round(cur.wind)} km/h` : ""}${cur.temp != null ? ` · ${Math.round(cur.temp)}°` : ""}.
+      ${T2("Good means daylight, wind 3–15 km/h, below 30°C and no rain for 4 hours. Wind is the forecast at 10 m height. The product label comes first.", "अच्छा मतलब: दिन की रोशनी, हवा 3–15 km/h, 30°C से कम और 4 घंटे बारिश नहीं। हवा 10 मीटर ऊंचाई का पूर्वानुमान है। दवा के लेबल की बात पहले मानें।")}</p></section>`;
+}
+// crop water and this week's job, added to each growing crop card once the daily water data has arrived
+const waterCache = new Map();
+async function fillWork() {
+  const boxes = $$("#cropsBox [data-work]"); if (!boxes.length || !state.district) return;
+  const d = state.district, key = `${d.name}|${isoToday()}`;
+  let daily = waterCache.get(key);
+  if (daily === undefined && navigator.onLine !== false) { try { daily = await src.waterDays(d.lat, d.lon); } catch { daily = null; } waterCache.set(key, daily); }
+  for (const box of $$("#cropsBox [data-work]")) {
+    const r = sown.find((x) => x.id === box.dataset.work); if (!r) continue;
+    const crop = sownCrop(r), today = isoToday(), days = Sown.daysSince(r.sownOn, today);
+    const lastIrr = (r.inputs || []).filter((e) => e.kind === "water" && e.date <= today).map((e) => e.date).sort().pop() || null;
+    let html = "";
+    if (r.crop === "wheat" || r.crop === "barley") {
+      const wk = Work.wheatWeek(days);
+      if (wk) html += `<div class="wk"><h4>${ic("calendar")}${T2("This week", "इस हफ़्ते")}</h4>${wk.now.length ? wk.now.map((t) => `<p class="${t.water ? "wk-water" : ""}">${esc(L_(t))}</p>`).join("") : `<p class="hint">${T2("No special job this week.", "इस हफ़्ते कोई ख़ास काम नहीं।")}</p>`}
+        ${wk.next ? `<p class="wk-next">${T2("Next", "अगला")} (${T2(`in ${wk.inDays} days, around ${fmtDate(new Date(Date.parse(today) + wk.inDays * 864e5).toISOString().slice(0, 10))}`, `${wk.inDays} दिन में, लगभग ${fmtDate(new Date(Date.parse(today) + wk.inDays * 864e5).toISOString().slice(0, 10))}`)}): ${esc(L_(wk.next))}</p>` : ""}
+        <p class="src">${T2("Stages: ICAR-IIWBR and agropedia (IIT Kanpur). Doses: your soil card plan or the KVK.", "अवस्थाएं: ICAR-IIWBR और agropedia (IIT कानपुर)। मात्रा: मिट्टी कार्ड योजना या KVK से।")}</p></div>`;
+    }
+    const wb = daily ? Work.waterBalance({ daily, crop: r.crop, sownOn: r.sownOn, duration: crop?.duration, lastIrrigation: lastIrr, today }) : null;
+    if (wb) html += `<div class="wb"><h4>${ic("droplets")}${T2("Water", "पानी")}</h4>
+      <div class="wb-grid"><span><b>${wb.used} mm</b><small>${wb.fromIrrigation ? T2(`used since the last irrigation (${fmtDate(wb.from)}, ${wb.days} days)`, `पिछली सिंचाई (${fmtDate(wb.from)}, ${wb.days} दिन) से इस्तेमाल`) : T2(`used since sowing (${wb.days} days)`, `बुवाई से इस्तेमाल (${wb.days} दिन)`)}</small></span>
+        <span><b>${wb.rain} mm</b><small>${T2("rain in that time", "इस बीच बारिश")}</small></span>
+        <span><b>${wb.next7} mm</b><small>${T2(`the crop will use in the next 7 days; rain forecast ${wb.nextRain} mm`, `अगले 7 दिन में फसल इस्तेमाल करेगी; बारिश का पूर्वानुमान ${wb.nextRain} mm`)}</small></span></div>
+      <p class="src">${T2("Estimate for a well-watered crop: FAO-56 crop coefficient × reference evapotranspiration (Open-Meteo). Your soil and variety change it. Record each irrigation above to keep this right.", "अच्छी सिंचित फसल का अनुमान: FAO-56 फसल गुणांक × संदर्भ वाष्पोत्सर्जन (Open-Meteo)। आपकी मिट्टी और किस्म से यह बदलता है। हर सिंचाई ऊपर दर्ज करें ताकि यह सही रहे।")}</p></div>`;
+    box.innerHTML = html; box.hidden = !html;
+  }
+}
 function kmLogo(cls = "", drive = false) {
   if (!drive) return `<span class="km-logo ${cls}" role="img" aria-label="No Farmers No Food"></span>`;
   return driveLogo(cls);

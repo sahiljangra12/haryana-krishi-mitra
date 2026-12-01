@@ -341,3 +341,13 @@ Frames every 0.1 s for 8 s on a phone: the tractor ploughs from right to left; t
 7 unit tests (`tests/scene.test.mjs`, 81 in total): the farmer's growing crop at its stage (wheat sown 10 Nov is day 21, "Growing"); harvested and future records skipped, newest growing one used; Haryana's usual crop for the month when nothing is recorded; plant height, ears and ripe colour by stage; time of day in India Standard Time (02:30 night, 06:15 dawn, 12:00 day with the sun at the middle, 18:15 dusk); rain only when the forecast says so (6 mm at 80 % yes; 2 mm at 30 % no), fog, clouds; every crop has a shape.
 
 In the browser, six scenes with the clock and the forecast set by the test: noon, clear, no record (Rabi season wheat, 22°, sun); night, rain, my wheat day 21 (moon, stars, rain, short shoots); dawn, cloud, wheat at day 149 in Hindi (ripe straw-coloured ears, "कटाई का समय"); dusk, my paddy day 61 (flowering panicles); my mustard (flowers); my maize in fog (tall stalks, tassels and cobs). Found and fixed: birds and the sun could pass over the label text; the label now has a dark backing and sits above them. Farmer journeys, sown crops, methods and the whole-app check pass.
+
+## Field work features from the app review, 2 December 2026
+
+6 unit tests (`tests/fieldwork.test.mjs`, 87 in total): spray hours (dark, rain within 4 hours, too windy, too hot rule an hour out; calm is only "possible"); windows of 2 hours or more, falling back to "possible" ones; the FAO-56 Kc curve for wheat (0.3 at start, 0.725 in development, 1.15 mid-season, back to 0.3); water balance since the last irrigation (6 days x 0.3 x 2 mm = 4 mm, 5 mm rain) and since sowing; this week for wheat (day 21 first irrigation, 30 weed control, 42 second irrigation; no doses in any task).
+
+Browser, with a forecast set by the test (07:00 in Haryana, rain at 1 pm, wind 22 km/h at 4-5 pm): windows "Today 7 am-10 am", "Today 2 pm-4 pm", "Tomorrow 7 am-6 pm"; 48 hour cells; Home shows "Next good time: Today 7 am-10 am"; a wheat crop sown 11 Nov with an irrigation on 20 Nov shows the first irrigation at crown root initiation this week, weed control next, 8 mm used in 12 days and 6 mm rain; the Sell page lists the three MSP steps with e-Kharid.
+
+Found and fixed: forecast and warning dates were one day early on phones in time zones west of India (checked with the browser set to New York and to India: both now show Wed, 2 Dec), and month checks on plain dates used the phone's time zone.
+
+All earlier journeys and the whole-app check pass.

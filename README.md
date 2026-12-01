@@ -128,6 +128,13 @@ Village-level addresses in India are patchy in every free database, so the searc
 
 Suggestions appear as you type. A village or PIN is an area, not a field, so the app drops a pin there and asks the farmer to tap the exact field. It then names the nearest village (reverse geocoding) to confirm.
 
+## Field work: spraying, crop water, this week
+Built after a review of the farm apps Haryana farmers already use (see `RESEARCH.md`); logic in `docs/js/fieldwork.js`, tests in `tests/fieldwork.test.mjs`.
+- **Best time to spray** (Weather page; the next good time on Home): hour by hour for 48 hours. Good = daylight, wind 3-15 km/h, below 30 °C, no rain for 4 hours; calm air is only "possible". The product label comes first.
+- **Crop water** (each growing crop's card): FAO-56 crop coefficient x reference evapotranspiration since the last recorded irrigation, the rain in that time, and the coming week's need.
+- **This week for wheat** (the crop card): the sourced irrigation stages, urea splits with the first two irrigations, weed control around 30 days, yellow rust checks, registration before selling. No product names or doses.
+- **Selling at MSP**: Meri Fasal Mera Byora, then the e-Kharid gate pass, then J-form and payment on e-Kharid.
+
 ## Satellite pictures on the map
 - **Far out:** NASA's daily VIIRS picture of the whole state (375 m, new every day).
 - **The sharp photo for choosing a field:** Esri World Imagery (Maxar and others), sharp to zoom 18 everywhere in Haryana. On sharp screens (phones, Retina and 4K monitors) the photo is loaded one level deeper and drawn at half size, so each screen pixel shows its own photo pixel: twice as sharp as an ordinary web map. Where Esri has zoom-19 photos (some districts), checked area by area with Esri's tile map, the map allows one more step in and uses them; elsewhere it stops at 18, so no grey "no data" squares appear. No free source gives sharper photos of Haryana's villages; Apple's and Google's need a paid developer account and key.
