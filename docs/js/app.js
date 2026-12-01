@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201180000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201180000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201180000";
-import * as Voice from "./voice.js?v=20261201180000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201180000";
-import * as Pheno from "./phenology.js?v=20261201180000";
-import { askIntent, cropInText } from "./ask.js?v=20261201180000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201180000";
-import * as Land from "./landtype.js?v=20261201180000";
-import * as Farmer from "./farmer.js?v=20261201180000";
-import * as Remote from "./remote.js?v=20261201180000";
-import * as Dir from "./directory.js?v=20261201180000";
-import * as Planner from "./planner.js?v=20261201180000";
-import * as Doctor from "./doctor.js?v=20261201180000";
-import * as Field from "./field.js?v=20261201180000";
-import * as RS from "./rs.js?v=20261201180000";
-import * as src from "./sources.js?v=20261201180000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201180000";
-import * as card from "./soilcard.js?v=20261201180000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201180000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201180000";
-import * as A from "./art.js?v=20261201180000";
-import * as Sown from "./sown.js?v=20261201180000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201180000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201210000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201210000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201210000";
+import * as Voice from "./voice.js?v=20261201210000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201210000";
+import * as Pheno from "./phenology.js?v=20261201210000";
+import { askIntent, cropInText } from "./ask.js?v=20261201210000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201210000";
+import * as Land from "./landtype.js?v=20261201210000";
+import * as Farmer from "./farmer.js?v=20261201210000";
+import * as Remote from "./remote.js?v=20261201210000";
+import * as Dir from "./directory.js?v=20261201210000";
+import * as Planner from "./planner.js?v=20261201210000";
+import * as Doctor from "./doctor.js?v=20261201210000";
+import * as Field from "./field.js?v=20261201210000";
+import * as RS from "./rs.js?v=20261201210000";
+import * as src from "./sources.js?v=20261201210000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201210000";
+import * as card from "./soilcard.js?v=20261201210000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201210000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201210000";
+import * as A from "./art.js?v=20261201210000";
+import * as Sown from "./sown.js?v=20261201210000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201210000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -2340,10 +2340,10 @@ async function shareReport() {
 /* ---------------- theme ---------------- */
 function setTheme(th) {
   document.documentElement.dataset.theme = th;
-  try { localStorage.setItem("km-theme2", th); } catch {}
+  try { localStorage.setItem("km-theme3", th); } catch {}
   $("#themeBtn").innerHTML = th === "sun" ? ic("moon") : ic("sun");
   $("#themeBtn").setAttribute("aria-label", th === "sun" ? t("nightMode") : t("sunMode"));
-  document.querySelector('meta[name="theme-color"]').content = th === "sun" ? "#f4f6f3" : "#0c120f";
+  document.querySelector('meta[name="theme-color"]').content = th === "sun" ? "#ffffff" : "#000000";
   chartTheme();
   const active = $(".tab.active")?.dataset.tab;
   if (state.report) renderReport();
@@ -2710,6 +2710,14 @@ const tile = (go, icon, label, sub = "") => `<button type="button" class="tile" 
 const setTitle = (id, en, hi) => ($("#" + id + "Title").textContent = T2(en, hi));
 
 /* ---------------- Home ---------------- */
+let heroOK = null;
+function heroPhoto(el) {
+  const p = PHOTOS.wheat; if (!el || !p) return;
+  const set = () => { el.style.setProperty("--hero", `url("${p.src}")`); el.classList.add("has-photo"); el.title = `${p.title}, ${p.author}, ${p.license}`; };
+  if (heroOK === true) return set();
+  if (heroOK === false) return;
+  const im = new Image(); im.onload = () => { heroOK = true; if (el.isConnected) set(); }; im.onerror = () => (heroOK = false); im.src = p.src;
+}
 function renderHome() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null, d = state.district;
   setTitle("home", "Namaste", "नमस्ते");
@@ -2729,13 +2737,14 @@ function renderHome() {
   const L = Dir.ledgerTotals(sales, todayISO());
   if (L.overdueCount) rows.push(["ledger", "indian-rupee", "bad", T2("Payments", "भुगतान"), T2(`${L.overdueCount} payment(s) overdue: ${money(L.overdue)}`, `${L.overdueCount} भुगतान की तारीख निकल चुकी: ${money(L.overdue)}`)]);
   const first = profile.farmer_category === "long_term" ? [tile("plan:trees", "trees", T2("Trees and intercrops", "पेड़ और बीच की फसल")), tile("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"))] : profile.farmer_category === "medium_term" ? [tile("plan:orchard", "apple", T2("Plan my orchard", "बाग की योजना"))] : [];
-  $("#homeBox").innerHTML = `<div class="mast"><div class="mast-t"><h2>${T2("Namaste", "नमस्ते")}</h2><p class="mast-tags">${k ? `<span>${L_(k)}</span>` : ""}<span>${ic("map-pin")}${esc(L_(d))}</span></p></div><img class="mast-logo" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food"></div>
+  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}</h2><p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div><img class="mast-logo" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food"><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
     <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${ic(icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
     <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
     <h3 class="sec">${T2("Sell and earn", "बेचना और कमाई")}</h3><div class="tiles t-sell">${tile("prices", "indian-rupee", T2("Mandi prices", "मंडी भाव"))}${tile("sell", "store", T2("Sell my crop", "फसल बेचें"))}${tile("ledger", "wallet", T2("Sales and payments", "बिक्री और भुगतान"))}${tile("store", "truck", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"))}</div>
     <h3 class="sec">${T2("Learn and get help", "सीखें और मदद पाएं")}</h3><div class="tiles t-learn">${tile("solve", "search", T2("Find the right help", "सही मदद खोजें"))}${tile("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"))}${tile("kvk", "phone", T2("KVK and helpline", "KVK और हेल्पलाइन"))}${tile("techniques", "book-open-text", T2("Farming methods", "खेती के तरीके"))}${tile("exp", "users", T2("Farmer experiences", "किसानों के अनुभव"))}${tile("inst", "graduation-cap", T2("Universities", "विश्वविद्यालय"))}</div>
     <div class="homefoot"><button type="button" class="linkbtn" data-go="farm">${ic("user-round")}${T2("Change my details", "मेरी जानकारी बदलें")}</button><button type="button" class="linkbtn" data-go="about">${ic("info")}${T2("About this app", "इस ऐप के बारे में")}</button></div>`;
+  heroPhoto($("#homeBox .mast"));
   $$("#homeBox [data-field]").forEach((b) => (b.onclick = () => { const fl = state.fields.find((x) => x.id === b.dataset.field); showTab("land"); if (fl && fieldParam() !== fl.param) openField(fl); }));
 }
 

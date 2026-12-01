@@ -3,7 +3,7 @@
 // Video links are YouTube searches in Hindi — they always work and show the latest videos
 // from CCS HAU, KVKs, ICAR, DD Kisan and farmer channels.
 
-import { MORE_CATEGORIES, MORE_TECHNIQUES } from "./techniques_more.js?v=20261201180000";
+import { MORE_CATEGORIES, MORE_TECHNIQUES } from "./techniques_more.js?v=20261201210000";
 
 const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 

@@ -293,3 +293,9 @@ New page for a crop already sown and everything put into it. 9 unit tests (`test
 Phone-browser journey (14 checks, all pass): the suggestions section shows six methods, record-based ones first; "I already do this" removes it, saves it and lists it under "Methods you use"; the wheat card offers wheat methods and saves a tapped one on the record, staying open; "See how" opens the method page and its "I use this method" button marks it; the methods page shows the "You use this" badge; Hindi heading present; nothing scrolls sideways; no script errors. The earlier sown-crops journey (12 checks) and the 23 farmer journeys still pass.
 
 The whole-app check was tightened: it no longer counts drawing lines clipped inside a picture as overflow, or a checkbox as a small target when its whole label is the tap area. With that, it found one real fault, now fixed: the consent checkbox on the buyer board was a short tap target on tablets. All 27 pages pass in both languages, both themes, at 360, 390 and 768 px.
+
+## Orbit look (SpaceX style), 1 December 2026
+
+The whole app moved to a new design layer (end of `docs/css/style.css`) and a new Home hero. Checked after the change: 70 unit tests; the 23 farmer journeys (the theme check now expects the app to start dark and switch to light); the sown-crops journey (12 checks) and the methods-and-suggestions journey (14 checks); the whole-app check on all 27 pages at 320, 360, 390, 768 and 1280 px, in Hindi and English, dark and light. All pass.
+
+Faults found and fixed during the change: capital letters with wide spacing made some buttons on the year plan and KVK pages wider than a 360 px screen (buttons now wrap their label); the full-width Home picture was 3 px too wide on a 320 px screen (now sized to the window). The Home picture itself could not be loaded on the test machine (no access to Wikimedia), so the offline dark gradient is what the screenshots show.
