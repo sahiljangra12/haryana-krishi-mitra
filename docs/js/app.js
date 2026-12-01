@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202000000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202000000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202000000";
-import * as Voice from "./voice.js?v=20261202000000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202000000";
-import * as Pheno from "./phenology.js?v=20261202000000";
-import { askIntent, cropInText } from "./ask.js?v=20261202000000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202000000";
-import * as Land from "./landtype.js?v=20261202000000";
-import * as Farmer from "./farmer.js?v=20261202000000";
-import * as Remote from "./remote.js?v=20261202000000";
-import * as Dir from "./directory.js?v=20261202000000";
-import * as Planner from "./planner.js?v=20261202000000";
-import * as Doctor from "./doctor.js?v=20261202000000";
-import * as Field from "./field.js?v=20261202000000";
-import * as RS from "./rs.js?v=20261202000000";
-import * as src from "./sources.js?v=20261202000000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202000000";
-import * as card from "./soilcard.js?v=20261202000000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202000000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202000000";
-import * as A from "./art.js?v=20261202000000";
-import * as Sown from "./sown.js?v=20261202000000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202000000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202010000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202010000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202010000";
+import * as Voice from "./voice.js?v=20261202010000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202010000";
+import * as Pheno from "./phenology.js?v=20261202010000";
+import { askIntent, cropInText } from "./ask.js?v=20261202010000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202010000";
+import * as Land from "./landtype.js?v=20261202010000";
+import * as Farmer from "./farmer.js?v=20261202010000";
+import * as Remote from "./remote.js?v=20261202010000";
+import * as Dir from "./directory.js?v=20261202010000";
+import * as Planner from "./planner.js?v=20261202010000";
+import * as Doctor from "./doctor.js?v=20261202010000";
+import * as Field from "./field.js?v=20261202010000";
+import * as RS from "./rs.js?v=20261202010000";
+import * as src from "./sources.js?v=20261202010000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202010000";
+import * as card from "./soilcard.js?v=20261202010000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202010000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202010000";
+import * as A from "./art.js?v=20261202010000";
+import * as Sown from "./sown.js?v=20261202010000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202010000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -1435,7 +1435,7 @@ function renderFarm0() {
 }
 // "More": the pages a farmer needs less often
 function renderMore() {
-  const row = (go, icon, title, sub) => `<button type="button" class="rowlink info" data-go="${go}"><span class="vicon">${ic(icon)}</span><span class="rl-t"><b>${title}</b><small>${sub}</small></span>${ic("chevron-right")}</button>`;
+  const row = (go, icon, title, sub) => `<button type="button" class="rowlink info" data-go="${go}"><span class="vicon ${picTone(go)}">${picFor(go, icon)}</span><span class="rl-t"><b>${title}</b><small>${sub}</small></span>${ic("chevron-right")}</button>`;
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null;
   $("#moreBoxPage").innerHTML = `<div class="card rowlist"><button type="button" class="rowlink info" id="moreType"><span class="vicon">${ic("user-round")}</span><span class="rl-t"><b>${T2("My kind of farming", "मेरी खेती का प्रकार")}</b><small>${k ? L_(k) : T2("Not chosen yet", "अभी चुना नहीं")}</small></span>${ic("chevron-right")}</button>` +
     row("plan", "apple", T2("Orchard and tree planning", "बाग और पेड़ की योजना"), T2("Fruit for your area; crops between poplar rows", "आपके इलाके के फल; पॉपलर की कतारों के बीच की फसल")) +
@@ -2037,6 +2037,7 @@ $("#cardFile").onchange = async (e) => {
 
 /* ---------------- techniques ---------------- */
 $("#techSearch").oninput = renderTechniques;
+const TOPIC_TONE = { water: "sky", soil: "earth", residue: "earth", pest: "crop", income: "money", organic: "crop", energy: "sky", animals: "earth", harvest: "crop", climate: "sky", trees: "crop" };
 const TECH_TONE = { water: "water", soil: "soil", residue: "residue", pest: "pest", income: "income", organic: "organic", energy: "energy", animals: "animals", harvest: "harvest", climate: "climate", trees: "trees" };
 let techLearned = (() => { try { const v = JSON.parse(localStorage.getItem("km-tech-learned") || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })();
 const saveLearned = () => { try { localStorage.setItem("km-tech-learned", JSON.stringify(techLearned)); } catch {} };
@@ -2067,7 +2068,7 @@ function renderTechniques() {
   list.sort((a, b) => (rel.has(b.id) ? 1 : 0) - (rel.has(a.id) ? 1 : 0));
   // with no filter and no search, a grid of topics comes first so every kind of method is one tap away
   if (!$("#techTopics")) { const d = document.createElement("div"); d.id = "techTopics"; $("#techList").before(d); }
-  $("#techTopics").innerHTML = state.techCat === "" && !q ? `<h3 class="sec">${T2("Browse by topic", "विषय के हिसाब से देखें")}</h3><div class="topicgrid">${Object.entries(CATEGORIES).map(([k, v]) => { const n = TECHNIQUES.filter((x) => x.cat === k).length; return `<button type="button" class="topic tone-${TECH_TONE[k]}" data-topic="${k}"><span class="tp-ic">${ic(v.icon)}</span><span><b>${L_(v)}</b><small>${T2(`${n} methods`, `${n} तरीके`)}</small></span></button>`; }).join("")}</div><h3 class="sec">${T2("All methods", "सभी तरीके")}</h3>` : "";
+  $("#techTopics").innerHTML = state.techCat === "" && !q ? `<h3 class="sec">${T2("Browse by topic", "विषय के हिसाब से देखें")}</h3><div class="topicgrid">${Object.entries(CATEGORIES).map(([k, v]) => { const n = TECHNIQUES.filter((x) => x.cat === k).length; return `<button type="button" class="topic tone-${TECH_TONE[k]}" data-topic="${k}"><span class="tp-ic pt pt-${TOPIC_TONE[k] || "crop"}">${pic("t-" + k)}</span><span><b>${L_(v)}</b><small>${T2(`${n} methods`, `${n} तरीके`)}</small></span></button>`; }).join("")}</div><h3 class="sec">${T2("All methods", "सभी तरीके")}</h3>` : "";
   $$("#techTopics [data-topic]").forEach((b) => (b.onclick = () => { state.techCat = b.dataset.topic; renderTechniques(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
   $("#techList").classList.add("tgrid");
   $("#techList").innerHTML = list.map((tq) => {
@@ -2738,7 +2739,7 @@ for (const id of PAGE_IDS) {
   s.innerHTML = `<div class="tabhead">${["home", "know", "market"].includes(id) ? "" : `<button class="backbtn" type="button" data-back aria-label="Back">${ic("arrow-left")}</button>`}<h2 id="${id}Title"></h2><span></span></div><div id="${id}Box"></div>`;
   $("main").appendChild(s);
 }
-const tile = (go, icon, label, sub = "") => `<button type="button" class="tile" ${go === "ask" ? "data-openask" : goAttrs(go)}><span class="t-ic">${ic(icon)}</span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+const tile = (go, icon, label, sub = "") => `<button type="button" class="tile" ${go === "ask" ? "data-openask" : goAttrs(go)}><span class="t-ic ${picTone(go)}">${picFor(go, icon)}</span><b>${label}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
 const setTitle = (id, en, hi) => ($("#" + id + "Title").textContent = T2(en, hi));
 
 /* ---------------- Home ---------------- */
@@ -2792,7 +2793,7 @@ function renderHome() {
   if (L.overdueCount) rows.push(["ledger", "indian-rupee", "bad", T2("Payments", "भुगतान"), T2(`${L.overdueCount} payment(s) overdue: ${money(L.overdue)}`, `${L.overdueCount} भुगतान की तारीख निकल चुकी: ${money(L.overdue)}`)]);
   const first = profile.farmer_category === "long_term" ? [tile("plan:trees", "trees", T2("Trees and intercrops", "पेड़ और बीच की फसल")), tile("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"))] : profile.farmer_category === "medium_term" ? [tile("plan:orchard", "apple", T2("Plan my orchard", "बाग की योजना"))] : [];
   $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div>${kmLogo("mast-logo")}<div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
-    <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${ic(icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
+    <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${go.startsWith("field:") ? pic("satfield") : picFor(go, icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
     <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
     <h3 class="sec">${T2("Sell and earn", "बेचना और कमाई")}</h3><div class="tiles t-sell">${tile("prices", "indian-rupee", T2("Mandi prices", "मंडी भाव"))}${tile("sell", "store", T2("Sell my crop", "फसल बेचें"))}${tile("ledger", "wallet", T2("Sales and payments", "बिक्री और भुगतान"))}${tile("store", "truck", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"))}</div>
@@ -3107,8 +3108,20 @@ document.addEventListener("load", (e) => { if (e.target.classList?.contains("ban
 /* the logo: the supplied artwork's own shape, drawn in the screen's text colour on a clear background */
 /* a banner photograph over its drawn picture; it fades in once loaded, and the drawing stays if it cannot load */
 function banPhoto(h) { return `<img class="ban-photo" srcset="${heroSrcset(h)}" sizes="(max-width: 760px) 100vw, 760px" src="${heroURL(h, 960)}" alt="" loading="lazy" decoding="async">`; }
+/* picture icons (scripts/build_pictos.py): one plain picture of a real thing for each page a tile opens,
+   tinted by the kind of task: crops green, sky and water blue, money teal, land brown, people violet */
+const GO_PIC = {
+  land: ["satfield", "sky"], advice: ["wheat", "crop"], crops: ["sprout", "crop"], weather: ["weather", "sky"], soilcard: ["soilcard", "earth"],
+  prices: ["pricetag", "money"], sell: ["sack", "money"], ledger: ["ledger", "money"], board: ["board", "people"], store: ["truck", "earth"],
+  exp: ["talk", "people"], fpo: ["group", "people"], kvk: ["phone", "sky"], schemes: ["govt", "people"], inst: ["cap", "people"],
+  techniques: ["video", "crop"], solve: ["searchleaf", "crop"], plan: ["orchard", "crop"], "plan:orchard": ["orchard", "crop"], "plan:trees": ["poplar", "crop"],
+  share: ["handshake", "earth"], year: ["calendar", "sky"], ask: ["mic", "sky"], farm: ["farmer", "people"], name: ["farmer", "people"], more: ["clipboard", "people"],
+};
+const pic = (name) => `<svg class="pic" aria-hidden="true"><use href="#p-${name}"/></svg>`;
+const picFor = (go, icon) => (GO_PIC[go] ? pic(GO_PIC[go][0]) : ic(icon));
+const picTone = (go) => (GO_PIC[go] ? `pt pt-${GO_PIC[go][1]}` : "");
 function kmLogo(cls = "") { return `<span class="km-logo ${cls}" role="img" aria-label="No Farmers No Food"></span>`; }
-const rowLink = (go, icon, title, sub) => `<button type="button" class="rowlink nav" ${goAttrs(go)}><span class="vicon">${ic(icon)}</span><span class="rl-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${ic("chevron-right")}</button>`;
+const rowLink = (go, icon, title, sub) => `<button type="button" class="rowlink nav" ${goAttrs(go)}><span class="vicon ${picTone(go)}">${picFor(go, icon)}</span><span class="rl-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${ic("chevron-right")}</button>`;
 function profileHTML() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null;
   if (!k) return `<article class="card profile"><h3>${L_(TYPE_Q)}</h3><p class="hint">${L_(TYPE_WHY)}</p>${typeCards(null)}</article>`;

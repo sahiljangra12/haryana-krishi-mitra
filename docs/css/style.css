@@ -2275,3 +2275,31 @@ html[lang="hi"] .mast-cap { text-transform: none; letter-spacing: 0.02em; font-s
 .tabhead.has-photo .th-ic { display: none; }
 .tabhead.has-photo .say, .tabhead.has-photo .iconbtn { color: #fff; }
 .tabhead.has-photo + p.hint, .tabhead.has-photo ~ .hint:first-of-type { margin-top: 0; }
+
+/* ---------------- picture icons: bigger, a soft colour for the kind of task ---------------- */
+.pic { display: block; width: 100%; height: 100%; color: inherit; }
+.pt { --pt: var(--soil); color: var(--pt) !important; }
+[data-theme="night"] .pt-crop, :root:not([data-theme]) .pt-crop { --pt: #86dba3; } [data-theme="night"] .pt-sky, :root:not([data-theme]) .pt-sky { --pt: #8fbcff; }
+[data-theme="night"] .pt-money, :root:not([data-theme]) .pt-money { --pt: #7dd8c8; } [data-theme="night"] .pt-earth, :root:not([data-theme]) .pt-earth { --pt: #dcae88; }
+[data-theme="night"] .pt-people, :root:not([data-theme]) .pt-people { --pt: #bdb7ff; }
+[data-theme="sun"] .pt-crop { --pt: #1e7a45; } [data-theme="sun"] .pt-sky { --pt: #2862b0; } [data-theme="sun"] .pt-money { --pt: #127466; }
+[data-theme="sun"] .pt-earth { --pt: #8a5a33; } [data-theme="sun"] .pt-people { --pt: #5a4fc0; }
+/* tiles: the picture is the main thing, framed in a soft square of its own colour */
+.tile .t-ic, .topic .tp-ic { width: 58px !important; height: 58px !important; padding: 9px; border-radius: 3px !important;
+  background: color-mix(in srgb, var(--pt, var(--soil)) 11%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pt, var(--soil)) 32%, transparent) !important; }
+.tile .t-ic .pic, .topic .tp-ic .pic { stroke-width: 2.2; }
+.tile { gap: 0.7rem; }
+.tile b { font-size: 1rem; line-height: 1.25; }
+.topic { align-items: center; gap: 0.75rem; }
+.topic .tp-ic { width: 52px !important; height: 52px !important; padding: 8px; flex: none; }
+/* list rows */
+.rowlink .vicon.pt, [data-theme="night"] .rowlink .vicon.pt { width: 44px !important; height: 44px !important; padding: 6px; color: var(--pt) !important;
+  background: color-mix(in srgb, var(--pt) 11%, transparent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pt) 30%, transparent) !important; }
+.rowlink .vicon:has(.pic) { width: 44px !important; height: 44px !important; padding: 6px; }
+.rowlink + .rowlink::before { left: 0; }
+.tile:hover .t-ic .pic, .topic:hover .tp-ic .pic, .rowlink:hover .vicon .pic { animation: picNod 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+@keyframes picNod { 40% { transform: translateY(-3px) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .pic { animation: none !important; } }
+.tile .t-ic.pt, .topic .tp-ic.pt, .rowlink .vicon.pt, .card.rowlist .rowlink .vicon.pt { color: var(--pt) !important; }
+/* the page photo header replaces the old picture banner */
+.panel:has(.tabhead.has-photo) .hubban { display: none; }
