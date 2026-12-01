@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202040000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202040000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202040000";
-import * as Voice from "./voice.js?v=20261202040000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202040000";
-import * as Pheno from "./phenology.js?v=20261202040000";
-import { askIntent, cropInText } from "./ask.js?v=20261202040000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202040000";
-import * as Land from "./landtype.js?v=20261202040000";
-import * as Farmer from "./farmer.js?v=20261202040000";
-import * as Remote from "./remote.js?v=20261202040000";
-import * as Dir from "./directory.js?v=20261202040000";
-import * as Planner from "./planner.js?v=20261202040000";
-import * as Doctor from "./doctor.js?v=20261202040000";
-import * as Field from "./field.js?v=20261202040000";
-import * as RS from "./rs.js?v=20261202040000";
-import * as src from "./sources.js?v=20261202040000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202040000";
-import * as card from "./soilcard.js?v=20261202040000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202040000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202040000";
-import * as A from "./art.js?v=20261202040000";
-import * as Sown from "./sown.js?v=20261202040000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202040000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202070000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202070000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202070000";
+import * as Voice from "./voice.js?v=20261202070000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202070000";
+import * as Pheno from "./phenology.js?v=20261202070000";
+import { askIntent, cropInText } from "./ask.js?v=20261202070000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202070000";
+import * as Land from "./landtype.js?v=20261202070000";
+import * as Farmer from "./farmer.js?v=20261202070000";
+import * as Remote from "./remote.js?v=20261202070000";
+import * as Dir from "./directory.js?v=20261202070000";
+import * as Planner from "./planner.js?v=20261202070000";
+import * as Doctor from "./doctor.js?v=20261202070000";
+import * as Field from "./field.js?v=20261202070000";
+import * as RS from "./rs.js?v=20261202070000";
+import * as src from "./sources.js?v=20261202070000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202070000";
+import * as card from "./soilcard.js?v=20261202070000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202070000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202070000";
+import * as A from "./art.js?v=20261202070000";
+import * as Sown from "./sown.js?v=20261202070000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202070000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -177,10 +177,12 @@ document.addEventListener("click", (e) => {
    "no data" tile, so deeper zooms enlarge level 18 instead. Live satellite layers are drawn on top. */
 // The map stays inside India and opens on Haryana. Haryana is sharp; everything around it is blurred.
 // Esri has real photo tiles to zoom 18 everywhere in Haryana (zoom 19 only in some districts; checked 27 Nov 2026).
-// Past that the photo is only enlarged and turns soft, so the map stops there.
-const MAX_SHARP = 18;
+// Past that the photo is only enlarged and turns soft, so the map stops there; where Esri has the zoom-19
+// photo (checked area by area with its tile map), the map lets the farmer go one step closer.
+// MAX_SHARP is the deepest zoom any layer may be drawn at; the map's own limit (map.getMaxZoom) is 18 or 19.
+const MAX_SHARP = 19, BASE_MAX = 18;
 const DAILY_MAX = 8; // up to this zoom the "latest picture" is NASA's daily one
-const map = L.map("map", { zoomControl: false, maxZoom: MAX_SHARP, minZoom: 5, zoomSnap: 0.25, maxBounds: INDIA_BOUNDS, maxBoundsViscosity: 1 });
+const map = L.map("map", { zoomControl: false, maxZoom: BASE_MAX, minZoom: 5, zoomSnap: 0.25, maxBounds: INDIA_BOUNDS, maxBoundsViscosity: 1 });
 const HARYANA_LL = HARYANA.map(([x, y]) => [y, x]);
 // the whole state in view, clear of the search bar and the buttons that float on the map
 map.fitBounds(L.latLngBounds(HARYANA_LL), { paddingTopLeft: [10, innerWidth < 761 ? 112 : 20], paddingBottomRight: [innerWidth < 761 ? 10 : 20, 14] });
@@ -193,7 +195,38 @@ const ATTR_S2 = "Copernicus Sentinel-2, Microsoft Planetary Computer", ATTR_NASA
 const PHOTO_OPEN = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const PHOTO_KEYED = `https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=${ARCGIS_KEY}`;
 let photoUrl = ARCGIS_KEY ? PHOTO_KEYED : PHOTO_OPEN, photoErrors = 0;
-const photo = L.tileLayer(photoUrl, { maxNativeZoom: 18, maxZoom: MAX_SHARP, zIndex: 1, crossOrigin: "anonymous", keepBuffer: 4, attribution: "Esri, Maxar, Earthstar Geographics" }).addTo(map);
+/* Sharp screens (phones, Retina and 4K monitors) get the photo one level deeper, drawn at half size: each
+   screen pixel then shows its own photo pixel, twice as sharp as a normal map. At the deepest level the
+   photo is shown at its full detail. */
+const HIDPI = (window.devicePixelRatio || 1) >= 1.5;
+const photoOpts = (z19) => (HIDPI ? { tileSize: 128, zoomOffset: 1, maxNativeZoom: z19 ? 18 : 17 } : { tileSize: 256, zoomOffset: 0, maxNativeZoom: z19 ? 19 : 18 });
+const photo = L.tileLayer(photoUrl, { ...photoOpts(false), maxZoom: MAX_SHARP, zIndex: 1, crossOrigin: "anonymous", keepBuffer: 4, className: "photo-tiles", attribution: "Esri, Maxar, Earthstar Geographics" }).addTo(map);
+// Esri's tile map says which zoom-19 photos exist; where they cover the view, use them and allow one more zoom step
+let z19Here = false, z19Seq = 0;
+const z19Cache = new Map();
+async function checkZ19() {
+  if (map.getZoom() < 16.5) return setZ19(false);
+  const c = map.getCenter(), n = 2 ** 19, col = Math.floor(((c.lng + 180) / 360) * n), lat = (c.lat * Math.PI) / 180;
+  const row = Math.floor(((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * n);
+  const key = `${row >> 3}/${col >> 3}`, seq = ++z19Seq;
+  let ok = z19Cache.get(key);
+  if (ok == null) {
+    try {
+      const j = await (await fetch(`https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tilemap/19/${(row >> 3) << 3}/${(col >> 3) << 3}/8/8?f=json`)).json();
+      ok = Array.isArray(j.data) && j.data.length > 0 && j.data.filter((v) => v === 1).length / j.data.length >= 0.9;
+    } catch { ok = false; }
+    z19Cache.set(key, ok);
+  }
+  if (seq === z19Seq) setZ19(ok);
+}
+function setZ19(on) {
+  if (on === z19Here) return;
+  z19Here = on;
+  Object.assign(photo.options, photoOpts(on));
+  map.setMaxZoom(on ? 19 : BASE_MAX);
+  photo.redraw(); zoomEnds();
+}
+map.on("moveend", () => { checkZ19(); });
 photo.on("tileload", () => (photoErrors = 0));
 photo.on("tileerror", () => { if (photoUrl === PHOTO_KEYED && ++photoErrors >= 4) { photoUrl = PHOTO_OPEN; photo.setUrl(PHOTO_OPEN); } });
 const labels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 17, maxZoom: MAX_SHARP, pane: "names" }).addTo(map);
@@ -450,9 +483,9 @@ function locateMe() {
   navigator.geolocation.getCurrentPosition((p) => { if (outsideHaryana(p.coords.latitude, p.coords.longitude)) { toast(T2("You are outside Haryana right now. Search for your village instead.", "आप अभी हरियाणा से बाहर हैं। अपना गाँव खोजकर चुनें।"), 5000); return; } map.setView([p.coords.latitude, p.coords.longitude], 17); setPoint(p.coords.latitude, p.coords.longitude, false); }, () => toast(t("gpsDenied")), { enableHighAccuracy: true, timeout: 15000 });
 }
 $("#fabLocate").onclick = locateMe;
-$("#fabIn").onclick = () => { if (map.getZoom() >= MAX_SHARP) { toast(T2("This is the closest clear photo.", "इससे पास की साफ़ फोटो नहीं है।")); return; } map.zoomIn(); };
+$("#fabIn").onclick = () => { if (map.getZoom() >= map.getMaxZoom()) { toast(T2("This is the closest clear photo.", "इससे पास की साफ़ फोटो नहीं है।")); return; } map.zoomIn(); };
 $("#fabOut").onclick = () => map.zoomOut();
-const zoomEnds = () => { $("#fabIn").classList.toggle("end", map.getZoom() >= MAX_SHARP); $("#fabOut").classList.toggle("end", map.getZoom() <= map.getMinZoom()); };
+function zoomEnds() { $("#fabIn").classList.toggle("end", map.getZoom() >= map.getMaxZoom()); $("#fabOut").classList.toggle("end", map.getZoom() <= map.getMinZoom()); };
 map.on("zoomend", zoomEnds); zoomEnds();
 
 /* ---------------- the three-step guide ---------------- */
@@ -1358,6 +1391,29 @@ function renderFarm() {
   const pf = $("#farmBox .profile"); if (pf) pf.insertAdjacentHTML("afterend", nameRow + row); else $("#farmBox").insertAdjacentHTML("afterbegin", nameRow + row);
   const nb = $('#farmBox [data-go="name"]'); if (nb) { nb.removeAttribute("data-go"); nb.onclick = () => showWelcome("name"); }
   appendLook($("#farmBox"));
+  appendReset($("#farmBox"));
+}
+/* start the app again from scratch: everything this phone keeps for the app is deleted, then the first screens open */
+function appendReset(box) {
+  box.insertAdjacentHTML("beforeend", `<h3 class="sec">${T2("Start again", "फिर से शुरू करें")}</h3><div class="card resetcard">
+    <p>${T2("Deletes everything the app keeps on this phone: your name, district, fields, sown crops, plans, sales and settings. The app then opens from the first screen.", "ऐप इस फ़ोन में जो कुछ रखता है सब मिट जाएगा: आपका नाम, जिला, खेत, बोई फसलें, योजनाएं, बिक्री और सेटिंग। फिर ऐप पहली स्क्रीन से खुलेगा।")}</p>
+    <button type="button" class="btn line danger" id="resetAsk">${ic("rotate-ccw")}${T2("Reset the app", "ऐप रीसेट करें")}</button>
+    <div class="resetconfirm hidden" id="resetConfirm" role="alertdialog" aria-labelledby="resetQ">
+      <p id="resetQ"><b>${T2("Delete everything and start from scratch?", "सब कुछ मिटाकर शुरू से शुरू करें?")}</b> ${T2("This cannot be undone.", "यह वापस नहीं होगा।")}</p>
+      ${$("#backupBtn") ? `<button type="button" class="linkbtn" id="resetBackup">${ic("download")}${T2("First save a backup file", "पहले बैकअप फ़ाइल सेव करें")}</button>` : ""}
+      <div class="row wrap"><button type="button" class="btn danger" id="resetYes">${ic("trash-2")}${T2("Yes, delete and restart", "हाँ, मिटाकर फिर शुरू करें")}</button><button type="button" class="btn line" id="resetNo">${T2("Cancel", "रद्द करें")}</button></div>
+    </div></div>`);
+  $("#resetAsk").onclick = () => { $("#resetConfirm").classList.remove("hidden"); $("#resetAsk").classList.add("hidden"); $("#resetConfirm").scrollIntoView({ block: "center", behavior: "smooth" }); };
+  $("#resetNo").onclick = () => { $("#resetConfirm").classList.add("hidden"); $("#resetAsk").classList.remove("hidden"); };
+  if ($("#resetBackup")) $("#resetBackup").onclick = () => $("#backupBtn").click();
+  $("#resetYes").onclick = resetApp;
+}
+async function resetApp() {
+  try { Object.keys(localStorage).filter((k) => k.startsWith("km-") || k.startsWith("km_")).forEach((k) => localStorage.removeItem(k)); } catch {}
+  try { sessionStorage.clear(); } catch {}
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
+  location.replace(location.pathname);
 }
 // light or dark screen, on the My farm page (the top bar keeps only what is used every day)
 function appendLook(box) {
@@ -2441,7 +2497,7 @@ const WATER_CARDS = [
 function setGate(on) {
   document.documentElement.classList.toggle("gated", on);
   $("#welcome").classList.toggle("gate", on);
-  for (const sel of [".top", ".tabs", "main"]) { const el = $(sel); if (el) el.inert = on; }
+  for (const sel of [".topstrip", ".top", ".tabs", "main"]) { const el = $(sel); if (el) el.inert = on; }
 }
 function showWelcome(start = "lang") {
   const single = start === "type" || start === "name";
@@ -2793,7 +2849,7 @@ function renderHome() {
   const L = Dir.ledgerTotals(sales, todayISO());
   if (L.overdueCount) rows.push(["ledger", "indian-rupee", "bad", T2("Payments", "भुगतान"), T2(`${L.overdueCount} payment(s) overdue: ${money(L.overdue)}`, `${L.overdueCount} भुगतान की तारीख निकल चुकी: ${money(L.overdue)}`)]);
   const first = profile.farmer_category === "long_term" ? [tile("plan:trees", "trees", T2("Trees and intercrops", "पेड़ और बीच की फसल")), tile("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"))] : profile.farmer_category === "medium_term" ? [tile("plan:orchard", "apple", T2("Plan my orchard", "बाग की योजना"))] : [];
-  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div>${kmLogo("mast-logo", true)}<div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
+  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div><div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
     <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${go.startsWith("field:") ? pic("satfield") : picFor(go, icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
     <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
@@ -3106,6 +3162,14 @@ const FOR_YOU = {
 };
 const goAttrs = (go) => { const [tab, arg] = go.split(":"); return tab === "plan" ? `data-go="plan" data-plan="${arg}"` : tab === "tech" ? `data-go="techniques" data-tech="${arg}"` : `data-go="${tab}"`; };
 document.addEventListener("load", (e) => { if (e.target.classList?.contains("ban-photo")) e.target.classList.add("ok"); }, true);
+/* top panel: the logo's tractor drives across the whole black panel from the right edge and parks in the logo.
+   The drive itself is pure CSS, so it plays even before the app's code has loaded; a tap on the logo plays it again. */
+document.addEventListener("click", (e) => {
+  const lg = e.target.closest(".striplogo"); if (!lg) return;
+  e.preventDefault();
+  const st = $("#topStrip"); st.classList.toggle("again"); st.classList.toggle("again2", !st.classList.contains("again"));
+  if (state.tab !== "home") showTab("home");
+});
 /* the logo: the supplied artwork's own shape, drawn in the screen's text colour on a clear background */
 /* a banner photograph over its drawn picture; it fades in once loaded, and the drawing stays if it cannot load */
 function banPhoto(h) { return `<img class="ban-photo" srcset="${heroSrcset(h)}" sizes="(max-width: 760px) 100vw, 760px" src="${heroURL(h, 960)}" alt="" loading="lazy" decoding="async">`; }

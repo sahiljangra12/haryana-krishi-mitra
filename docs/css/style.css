@@ -2352,3 +2352,54 @@ body[data-tab="home"] .top:not(.scrolled) .km-drive.brandlogo { color: #fff; }
 .welcome:has(> .logofull) .km-drive.logofull { margin-top: -64px; margin-bottom: 1.4rem; }
 [data-theme="sun"] .km-drive.logofull { color: #0a0a0a; }
 [data-theme="sun"] .km-drive.logofull::before { background: rgba(255, 255, 255, 0.62); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.35); }
+
+/* =====================================================================================
+   Two top panels (2 Dec 2026). Panel 1: solid black, the logo on the left; its tractor drives
+   across the whole panel from the right edge, ploughing furrows, and parks in the logo.
+   Panel 2: "Krishi Mitra" on the left, Ask, light/dark and language on the right. Solid, never
+   see-through over the pictures.
+   ===================================================================================== */
+.topstrip { position: relative; z-index: 1101; height: 78px; display: flex; align-items: center; padding: 0 1rem; background: #000; color: #fff; overflow: hidden; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.1); }
+@media (min-width: 761px) { .topstrip { height: 88px; padding: 0 max(1rem, calc(50vw - 34rem)); } }
+.ts-home { display: block; line-height: 0; }
+.km-drive.striplogo { width: 86px; color: #fff; }
+@media (min-width: 761px) { .km-drive.striplogo { width: 98px; } }
+.striplogo .kd-tr { animation: kdDriveFar 3.6s cubic-bezier(0.25, 0.6, 0.2, 1) 0.3s both; }
+.topstrip.again .striplogo .kd-tr { animation-name: kdDriveFar2; animation-delay: 0s; }
+.topstrip.again2 .striplogo .kd-tr { animation-name: kdDriveFar; animation-delay: 0s; }
+@keyframes kdDriveFar { 0% { transform: translateX(100vw); } 90% { transform: translateX(-3px); } 100% { transform: none; } }
+@keyframes kdDriveFar2 { 0% { transform: translateX(100vw); } 90% { transform: translateX(-3px); } 100% { transform: none; } }
+.striplogo .kd-tr > .kd-tractor { animation: kdBump 0.22s ease-in-out 0.3s 15 alternate, logoShine 7s ease-in-out 4.5s infinite !important; }
+.striplogo .kd-dust i { animation-iteration-count: 4; }
+/* furrows across the panel, laid down behind the tractor from right to left, then the ground is left clean */
+.ts-furrows { position: absolute; left: calc(1rem + 86px); right: 0; top: 46px; height: 6px; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.55) 0 3px, transparent 3px 11px);
+  clip-path: inset(0 0 0 100%); animation: tsPlough 3.6s cubic-bezier(0.25, 0.6, 0.2, 1) 0.3s both, kdFurrowOut 1.4s ease 4.6s both; }
+.ts-furrows::after { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 1px; background: rgba(255, 255, 255, 0.18); }
+@media (min-width: 761px) { .ts-furrows { left: calc(max(1rem, 50vw - 34rem) + 98px); top: 53px; } }
+.topstrip.again .ts-furrows { animation-name: tsPlough2, kdFurrowOut2; animation-delay: 0s, 4.3s; }
+.topstrip.again2 .ts-furrows { animation-name: tsPlough, kdFurrowOut; animation-delay: 0s, 4.3s; }
+@keyframes tsPlough { to { clip-path: inset(0 0 0 0); } }
+@keyframes tsPlough2 { from { clip-path: inset(0 0 0 100%); opacity: 1; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes kdFurrowOut2 { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ts-furrows { display: none; } }
+/* the field map needs the whole screen: the black panel steps aside there */
+body[data-tab="land"] .topstrip { display: none; }
+/* panel 2: solid, the name on the left and the buttons on the right */
+.top, body[data-tab="home"] .top:not(.scrolled) { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 var(--line); }
+body[data-tab="home"] .top:not(.scrolled) .iconbtn, body[data-tab="home"] .top:not(.scrolled) .lang { box-shadow: inset 0 0 0 1px var(--sx-frame); color: var(--soil); }
+body[data-tab="home"] .top:not(.scrolled) h1, body[data-tab="home"] .top:not(.scrolled) .brand { color: var(--soil); }
+body[data-tab="home"] .top:not(.scrolled) .lang button:not(.on) { color: var(--soil-2); }
+body[data-tab="home"] .top:not(.scrolled) .lang button.on { background: var(--soil); color: var(--bg); }
+.top .brand h1 { font-size: 1.05rem; }
+/* the Home pictures start below the two panels */
+#tab-home .mast { margin-top: -0.6rem; padding-top: 2.2rem; min-height: min(72vh, 560px); }
+/* reset */
+.resetcard p { margin: 0 0 0.9rem; color: var(--soil-2); }
+.btn.danger { color: var(--risk); box-shadow: inset 0 0 0 1.5px var(--risk); }
+.btn.danger:hover, .btn.danger:active { background: var(--risk); color: #fff; }
+.btn.line.danger { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--risk) 60%, transparent); }
+.resetconfirm { margin-top: 0.4rem; padding: 0.9rem; border-radius: 2px; background: var(--risk-l); box-shadow: inset 3px 0 0 var(--risk); }
+.resetconfirm p { color: var(--soil); }
+.resetconfirm .linkbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.8rem; }
+.striplogo .km-logo, [data-theme="sun"] .striplogo .km-logo { color: #fff; --shine: #9fe3b4; }

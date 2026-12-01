@@ -319,3 +319,11 @@ The first picture was removed at your request; four remain, starting with Sirsa,
 ## Driving logo, 2 December 2026
 
 Frames captured at 0.6, 1.1, 1.7, 2.4 and 3.6 seconds on Home: the tractor enters from the right, furrows appear behind it, and it parks in place; the finished logo matches the artwork. The first start screen was checked in dark and light: the old white plate made the white logo invisible there; it now sits on a dark frosted panel (black logo on a white frosted panel in light). Unit tests, farmer journeys, sown crops and the whole-app check pass; the whole-app check skips the moving logo, which starts outside the picture on purpose.
+
+## Two top panels, reset, sharper map photo, 2 December 2026
+
+- **Bug from the Safari screenshot:** the logo at the top showed as a blank white square. An old rule still painted the white plate of the earlier logo behind the new white logo. The logo now lives in the new black panel, where no old rule reaches it.
+- **Top panels:** frames every 0.5 s: the tractor enters at the right edge of the black panel, lays furrows from right to left, and parks in the logo; panel 2 shows Krishi Mitra and the buttons. Checked on phone (dark, Hindi light) and desktop (light); found and fixed: in the light theme the logo in the black panel was drawn black.
+- **Reset:** confirmation shown; Cancel deletes nothing; Yes deletes the profile, crops, methods and settings, clears the offline copy, and the first screen (with the name field) opens again; the app then writes only its defaults (dark screen, voice off).
+- **Map photo:** on a 2x screen the photo was fetched one level deeper at every zoom (8-18 instead of 7-18). With Esri's tile map answering "zoom-19 photos exist" (faked on the test machine, which cannot reach Esri), the map allowed zoom 19 and fetched those photos, on 1x and 2x screens; with "missing", it stopped at 18.
+- 74 unit tests, 23 farmer journeys, sown crops, methods, HLS map and the whole-app check (27 pages, 320 to 1280 px, Hindi and English, dark and light) pass. Safari itself cannot be run here; the layout uses only features Safari supports.
