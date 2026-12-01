@@ -1807,3 +1807,6 @@ details.cropmore > :last-child { margin-bottom: 0.8rem; }
 [data-theme="night"] .seg button.on { background: #636366; color: #fff; }
 .seg button .ic { width: 1.05rem; height: 1.05rem; }
 .lookcard { padding: 0.6rem; }
+/* the ask button: mic centred when the word beside it is hidden on phones */
+.iconbtn.ask { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 430px) { .iconbtn.ask { width: 40px; padding: 0; gap: 0; } .iconbtn.ask .ic { margin: 0; } }
