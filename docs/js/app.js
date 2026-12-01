@@ -1,26 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201141500";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201141500";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201141500";
-import * as Voice from "./voice.js?v=20261201141500";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201141500";
-import * as Pheno from "./phenology.js?v=20261201141500";
-import { askIntent, cropInText } from "./ask.js?v=20261201141500";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201141500";
-import * as Land from "./landtype.js?v=20261201141500";
-import * as Farmer from "./farmer.js?v=20261201141500";
-import * as Remote from "./remote.js?v=20261201141500";
-import * as Dir from "./directory.js?v=20261201141500";
-import * as Planner from "./planner.js?v=20261201141500";
-import * as Doctor from "./doctor.js?v=20261201141500";
-import * as Field from "./field.js?v=20261201141500";
-import * as RS from "./rs.js?v=20261201141500";
-import * as src from "./sources.js?v=20261201141500";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201141500";
-import * as card from "./soilcard.js?v=20261201141500";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201141500";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201141500";
-import * as A from "./art.js?v=20261201141500";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201141500";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201153500";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201153500";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201153500";
+import * as Voice from "./voice.js?v=20261201153500";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201153500";
+import * as Pheno from "./phenology.js?v=20261201153500";
+import { askIntent, cropInText } from "./ask.js?v=20261201153500";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201153500";
+import * as Land from "./landtype.js?v=20261201153500";
+import * as Farmer from "./farmer.js?v=20261201153500";
+import * as Remote from "./remote.js?v=20261201153500";
+import * as Dir from "./directory.js?v=20261201153500";
+import * as Planner from "./planner.js?v=20261201153500";
+import * as Doctor from "./doctor.js?v=20261201153500";
+import * as Field from "./field.js?v=20261201153500";
+import * as RS from "./rs.js?v=20261201153500";
+import * as src from "./sources.js?v=20261201153500";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201153500";
+import * as card from "./soilcard.js?v=20261201153500";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201153500";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201153500";
+import * as A from "./art.js?v=20261201153500";
+import * as Sown from "./sown.js?v=20261201153500";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201153500";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -94,9 +95,9 @@ function watchLivePrices() {
 }
 
 /* ---------------- tabs ---------------- */
-const TABS = ["land", "advice", "weather", "prices", "farm", "more", "soilcard", "techniques", "about", "plan", "share", "year", "exp", "home", "know", "market", "kvk", "inst", "schemes", "solve", "sell", "ledger", "fpo", "store", "board", "admin"];
+const TABS = ["crops", "land", "advice", "weather", "prices", "farm", "more", "soilcard", "techniques", "about", "plan", "share", "year", "exp", "home", "know", "market", "kvk", "inst", "schemes", "solve", "sell", "ledger", "fpo", "store", "board", "admin"];
 // pages that open from another section keep that section lit in the bar
-const PARENT = { advice: "home", weather: "home", more: "home", about: "home", soilcard: "farm", plan: "farm", share: "farm", year: "farm", techniques: "know", exp: "know", kvk: "know", inst: "know", schemes: "know", solve: "know", prices: "market", sell: "market", ledger: "market", fpo: "market", store: "market", board: "market", admin: "home" };
+const PARENT = { crops: "farm", advice: "home", weather: "home", more: "home", about: "home", soilcard: "farm", plan: "farm", share: "farm", year: "farm", techniques: "know", exp: "know", kvk: "know", inst: "know", schemes: "know", solve: "know", prices: "market", sell: "market", ledger: "market", fpo: "market", store: "market", board: "market", admin: "home" };
 let navDepth = 0; // how many steps the phone's back button can take inside the app
 const ROOT_TABS = ["home", "land", "know", "market", "farm"];
 function showTab(name, push = true) {
@@ -118,6 +119,7 @@ function showTab(name, push = true) {
   if (name === "plan") renderPlan();
   if (name === "share") renderShare();
   if (name === "year") renderYear();
+  if (name === "crops") renderCrops();
   if (name === "exp") renderExp();
   if (PAGE_RENDER[name]) PAGE_RENDER[name]();
   document.body.dataset.tab = name;
@@ -1008,10 +1010,13 @@ async function answer(kind, text) {
   if (kind === "harvest") {
     if (!r) return needField;
     const fc = fieldCrop(), crop = fc ? CROPS.find((k) => k.id === fc.id) : null, f = currentField(), stage = r.pheno?.stage;
-    const sown = f && f.records ? f.records.filter((x) => x.type === "sow").sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+    const diarySow = f && f.records ? f.records.filter((x) => x.type === "sow").sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+    // a growing crop recorded under My sown crops for this field counts too
+    const rec = f ? sown.filter((x) => !x.harvest && x.fieldId === f.id && (!fc || x.crop === fc.id)).sort((a, b) => b.sownOn.localeCompare(a.sownOn))[0] : null;
+    const sowRec = diarySow || (rec ? { date: rec.sownOn } : null);
     if (stage === "bare") return T2("The satellite sees a bare field now, so there is nothing to harvest.", "सैटेलाइट को अभी खेत खाली दिख रहा है, इसलिए काटने को कुछ नहीं है।");
     let out = "";
-    if (sown && crop && fc.told) { const due = new Date(Date.parse(sown.date) + crop.duration * 864e5); out = T2(`Your diary says you sowed on ${fmtDate(sown.date)}. ${L_(crop)} takes about ${crop.duration} days, so harvest falls around ${fmtDate(due)}. `, `आपकी डायरी में बुवाई ${fmtDate(sown.date)} को लिखी है। ${L_(crop)} लगभग ${crop.duration} दिन लेती है, यानी कटाई ${fmtDate(due)} के आसपास आएगी। `); }
+    if (sowRec && crop && (fc.told || rec)) { const due = new Date(Date.parse(sowRec.date) + crop.duration * 864e5); out = T2(`Your diary says you sowed on ${fmtDate(sowRec.date)}. ${L_(crop)} takes about ${crop.duration} days, so harvest falls around ${fmtDate(due)}. `, `आपकी डायरी में बुवाई ${fmtDate(sowRec.date)} को लिखी है। ${L_(crop)} लगभग ${crop.duration} दिन लेती है, यानी कटाई ${fmtDate(due)} के आसपास आएगी। `); }
     else if (crop) out = T2(`${L_(crop)} takes about ${crop.duration} days from sowing. Write your sowing date in the field diary and I can give a date. `, `${L_(crop)} बुवाई से लगभग ${crop.duration} दिन लेती है। खेत की डायरी में बुवाई की तारीख़ लिख दें, तो मैं तारीख़ बता सकूंगा। `);
     out += stage === "ripening" ? T2("The satellite shows the crop losing greenness, as a ripening crop does. Cut when the grain is hard and the plant has turned golden. ", "सैटेलाइट में फसल की हरियाली घट रही है, जैसा पकती फसल में होता है। दाना सख़्त हो जाए और पौधा सुनहरा हो जाए, तब काटें। ") : T2("The satellite does not show the crop ripening yet. ", "सैटेलाइट में फसल अभी पकती नहीं दिख रही। ");
     return out + rainLine();
@@ -1093,8 +1098,183 @@ function diaryHTML(f) {
     ${list.length ? `<ul class="diarylist">${list.map((e) => `<li><span class="dd">${fmtDate(e.date)}</span><b>${L_(DIARY_TYPES[e.type] || DIARY_TYPES.note)}</b><span class="dn">${esc(e.note || "")}</span><button type="button" class="linkbtn" data-drop="${e.id}" aria-label="${T2("Remove", "हटाएं")}">${ic("x")}</button></li>`).join("")}</ul>` : `<p class="hint">${T2("Nothing written yet.", "अभी कुछ नहीं लिखा।")}</p>`}
   </details>`;
 }
+/* ---------------- My sown crops: a crop already in the ground, what went into it, and past crops ---------------- */
+let sown = (() => { try { return Sown.clean(JSON.parse(localStorage.getItem("km-sown") || "[]")); } catch { return []; } })();
+const saveSown = () => { try { localStorage.setItem("km-sown", JSON.stringify(sown)); } catch {} };
+const isoToday = () => new Date().toISOString().slice(0, 10);
+const sownCrop = (r) => CROPS.find((c) => c.id === r.crop) || null;
+const sownName = (r) => (sownCrop(r) ? L_(sownCrop(r)) : r.cropName || T2("Crop", "फसल"));
+const KIND_UNITS = { seed: ["kg", "bag", "quintal"], fert: ["bag", "kg", "quintal", "trolley"], water: ["times", "hours"], spray: ["litre", "kg", "times"], labour: ["days", "hours"], machine: ["hours", "times"], other: ["times", "kg", "hours"] };
+const KIND_TONE = { seed: "#2f7a63", fert: "#146c43", water: "#2f6fb0", spray: "#5a7a40", labour: "#8a6a4d", machine: "#3f6c9c", other: "#7a7a7a" };
+const kg1 = (x) => (x >= 10 ? Math.round(x) : Math.round(x * 10) / 10);
+const sownEntryText = (e) => {
+  const parts = [];
+  if (e.kind === "fert" && e.product) parts.push(L_(Sown.PRODUCTS[e.product] || Sown.PRODUCTS.other));
+  if (+e.qty > 0) parts.push(`${e.qty} ${L_(Sown.UNITS[e.unit] || { en: "", hi: "" })}`);
+  if (e.note) parts.push(e.note);
+  return parts.join(" · ");
+};
+function sownGrowingCard(r, today) {
+  const crop = sownCrop(r), s = Sown.summary(r, crop, card.RDF[r.crop], today);
+  const field = state.fields.find((f) => f.id === r.fieldId);
+  const meta = [`${T2("Sown", "बोई")} ${fmtDate(r.sownOn)}`, r.acres ? `${r.acres} ${T2("acres", "एकड़")}` : "", field ? field.name : ""].filter(Boolean).join(" · ");
+  const open = state.cropsOpen === r.id;
+  const kindNow = state.cropsKind || "fert";
+  const nutRows = s.dosePerAcre && s.nutrientsPerAcre ? [["N", T2("Nitrogen (N)", "नाइट्रोजन (N)")], ["P2O5", T2("Phosphorus (P)", "फॉस्फोरस (P)")], ["K2O", T2("Potash (K)", "पोटाश (K)")]]
+    .filter(([k]) => s.dosePerAcre[k] > 0).map(([k, lab]) => { const a = s.nutrientsPerAcre[k], d = s.dosePerAcre[k], pc = Math.min(100, (a / d) * 100), over = a > d * 1.1;
+      return `<div class="nutrow ${over ? "over" : ""}"><span>${lab}</span><div class="nutbar"><i style="width:${pc.toFixed(0)}%"></i></div><b>${kg1(a)} / ${kg1(d)} ${T2("kg/acre", "किलो/एकड़")}</b></div>`; }).join("") : "";
+  const kinds = Object.entries(s.byKind).sort((a, b) => b[1] - a[1]);
+  return `<article class="card sowncard" data-rid="${r.id}">
+    <div class="sw-h"><span class="sw-ic">${ic(A.CROP_ICON[r.crop] || "sprout")}</span><div class="sw-t"><h3>${esc(sownName(r))}${r.variety ? ` <span class="sw-var">${esc(r.variety)}</span>` : ""}</h3><small>${esc(meta)}</small></div>
+      <button type="button" class="mf-del" data-sdel aria-label="${T2("Delete this crop", "यह फसल मिटाएं")}">${ic("trash-2")}</button></div>
+    ${s.stage ? `<div class="growbar" role="img" aria-label="${L_(s.stage)}"><i style="width:${(s.stage.share * 100).toFixed(0)}%"></i></div>
+      <div class="growrow"><b>${s.days >= 0 ? T2(`Day ${s.days}`, `${s.days}वां दिन`) : ""}${s.duration ? ` <span>${T2(`of about ${s.duration}`, `लगभग ${s.duration} में से`)}</span>` : ""}</b><span class="stagechip">${L_(s.stage)}</span></div>
+      ${s.harvestDue ? `<p class="hint">${T2("Harvest expected around", "कटाई लगभग")} <b>${fmtDate(s.harvestDue)}</b>. ${T2("This is the usual duration for the crop; your variety and the weather can change it.", "यह फसल की आम अवधि है; आपकी किस्म और मौसम इसे बदल सकते हैं।")}</p>` : ""}` : `<p class="hint">${T2(`Day ${s.days ?? 0} since sowing.`, `बुवाई के बाद ${s.days ?? 0}वां दिन।`)}</p>`}
+    <div class="kpi3">
+      <div><small>${T2("Spent so far", "अब तक खर्च")}</small><b>${rupee(s.spent)}</b>${s.spentPerAcre ? `<small>${rupee(s.spentPerAcre)} ${T2("per acre", "प्रति एकड़")}</small>` : ""}</div>
+      <div><small>${T2("N–P–K given", "N–P–K डाला")}</small><b>${s.nutrientsPerAcre ? `${kg1(s.nutrientsPerAcre.N)}-${kg1(s.nutrientsPerAcre.P2O5)}-${kg1(s.nutrientsPerAcre.K2O)}` : `${kg1(s.nutrients.N)}-${kg1(s.nutrients.P2O5)}-${kg1(s.nutrients.K2O)}`}</b><small>${s.nutrientsPerAcre ? T2("kg per acre", "किलो प्रति एकड़") : T2("kg in all", "कुल किलो")}</small></div>
+      <div><small>${T2("Irrigations", "सिंचाई")}</small><b>${s.irrigations}</b><small>${T2("so far", "अब तक")}</small></div>
+    </div>
+    ${nutRows ? `<div class="nutbox"><h4>${ic("bag")}${T2("Fertiliser given against the general dose", "सामान्य मात्रा के मुकाबले दी गई खाद")}</h4>${nutRows}<p class="hint">${T2("General HAU dose for the whole season. Nitrogen is usually split, so a lower figure early in the season is normal. Your Soil Health Card can change the dose.", "पूरे मौसम के लिए HAU की सामान्य मात्रा। नाइट्रोजन आम तौर पर बांटकर दी जाती है, इसलिए शुरू में कम आंकड़ा सामान्य है। मृदा स्वास्थ्य कार्ड से मात्रा बदल सकती है।")}</p></div>` : ""}
+    ${kinds.length ? `<div class="spendbar">${kinds.map(([k, v]) => `<i style="flex:${v};background:${KIND_TONE[k]}"></i>`).join("")}</div><div class="spendleg">${kinds.map(([k, v]) => `<span><i style="background:${KIND_TONE[k]}"></i>${L_(Sown.KINDS[k])} ${rupee(v)}</span>`).join("")}</div>` : ""}
+    <details class="sw-add" ${open ? "open" : ""}><summary>${ic("plus")}${T2("Add work or spending", "काम या खर्च जोड़ें")}</summary>
+      <form class="sw-form">
+        <div class="kindpick" role="radiogroup" aria-label="${T2("What was it?", "क्या था?")}">${Object.entries(Sown.KINDS).map(([k, v]) => `<button type="button" role="radio" aria-checked="${k === kindNow}" class="${k === kindNow ? "on" : ""}" data-kind="${k}">${ic(v.icon)}<span>${L_(v)}</span></button>`).join("")}</div>
+        <div class="sw-grid">
+          <label class="f ${kindNow === "fert" ? "" : "hidden"}" data-fertonly><span>${T2("Which fertiliser", "कौन सी खाद")}</span><select class="swProd">${Object.entries(Sown.PRODUCTS).map(([k, v]) => `<option value="${k}">${L_(v)}</option>`).join("")}</select></label>
+          <label class="f"><span>${T2("Date", "तारीख़")}</span><input class="swDate" type="date" value="${today}" max="${today}"></label>
+          <label class="f"><span>${T2("How much", "कितना")}</span><span class="qtyrow"><input class="swQty" type="number" min="0" step="any" inputmode="decimal"><select class="swUnit">${(KIND_UNITS[kindNow] || ["times"]).map((u) => `<option value="${u}">${L_(Sown.UNITS[u])}</option>`).join("")}</select></span></label>
+          <label class="f"><span>${T2("Cost (₹)", "खर्च (₹)")}</span><input class="swCost" type="number" min="0" step="1" inputmode="numeric" placeholder="${T2("e.g. 1350", "जैसे 1350")}"></label>
+          <label class="f wide"><span>${T2("Note (optional)", "नोट (चाहें तो)")}</span><input class="swNote" type="text" maxlength="80" placeholder="${T2("e.g. first irrigation, hired from CHC", "जैसे पहली सिंचाई, CHC से किराये पर")}"></label>
+        </div>
+        <p class="hint swHint"></p>
+        <button class="btn" type="submit">${ic("plus")}${T2("Add", "जोड़ें")}</button>
+      </form>
+    </details>
+    ${r.inputs.length ? `<ul class="sw-list">${r.inputs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map((e) => `<li><span class="sw-li-ic" style="background:${KIND_TONE[e.kind]}">${ic(Sown.KINDS[e.kind].icon)}</span><span class="sw-li-t"><b>${L_(Sown.KINDS[e.kind])}</b><small>${fmtDate(e.date)}${sownEntryText(e) ? " · " + esc(sownEntryText(e)) : ""}</small></span>${+e.cost > 0 ? `<span class="sw-li-c">${rupee(+e.cost)}</span>` : ""}<button type="button" class="linkbtn" data-edrop="${e.id}" aria-label="${T2("Remove", "हटाएं")}">${ic("x")}</button></li>`).join("")}</ul>` : `<p class="hint">${T2("Nothing added yet. Add the seed, each fertiliser, irrigation and spray as you go, with its cost.", "अभी कुछ नहीं जोड़ा। बीज, हर खाद, सिंचाई और छिड़काव उसके खर्च के साथ जोड़ते रहें।")}</p>`}
+    <details class="sw-harv"><summary>${ic("wheat")}${T2("Crop harvested? Close this season", "फसल कट गई? यह मौसम बंद करें")}</summary>
+      <form class="sw-hform"><div class="sw-grid">
+        <label class="f"><span>${T2("Harvest date", "कटाई की तारीख़")}</span><input class="hvDate" type="date" value="${today}" max="${today}" min="${r.sownOn}"></label>
+        <label class="f"><span>${T2("Total yield (quintals)", "कुल उपज (क्विंटल)")}</span><input class="hvQ" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label class="f"><span>${T2("Price (₹ per quintal, optional)", "भाव (₹ प्रति क्विंटल, चाहें तो)")}</span><input class="hvP" type="number" min="0" step="1" inputmode="numeric"></label>
+      </div><button class="btn" type="submit">${ic("circle-check")}${T2("Save to history", "इतिहास में रखें")}</button></form>
+    </details>
+  </article>`;
+}
+function sownPastCard(r) {
+  const crop = sownCrop(r), s = Sown.summary(r, crop, card.RDF[r.crop], r.harvest.on);
+  return `<article class="card sownpast" data-rid="${r.id}">
+    <div class="sw-h"><span class="sw-ic past">${ic(A.CROP_ICON[r.crop] || "sprout")}</span><div class="sw-t"><h3>${esc(sownName(r))}${r.variety ? ` <span class="sw-var">${esc(r.variety)}</span>` : ""}</h3><small>${fmtDate(r.sownOn)} – ${fmtDate(r.harvest.on)}${r.acres ? ` · ${r.acres} ${T2("acres", "एकड़")}` : ""}</small></div>
+      <button type="button" class="mf-del" data-sdel aria-label="${T2("Delete", "मिटाएं")}">${ic("trash-2")}</button></div>
+    <div class="kpi4">
+      <div><small>${T2("Spent", "खर्च")}</small><b>${rupee(s.spentPerAcre ?? s.spent)}</b><small>${s.spentPerAcre != null ? T2("per acre", "प्रति एकड़") : T2("in all", "कुल")}</small></div>
+      <div><small>${T2("Yield", "उपज")}</small><b>${s.yield != null ? kg1(s.yieldPerAcre ?? s.yield) : "—"}</b><small>${s.yieldPerAcre != null ? T2("quintals/acre", "क्विंटल/एकड़") : T2("quintals", "क्विंटल")}</small></div>
+      <div><small>${T2("Income", "आमदनी")}</small><b>${s.income != null ? rupee(s.income) : "—"}</b><small>${T2("in all", "कुल")}</small></div>
+      <div class="${s.profit != null && s.profit < 0 ? "neg" : "pos"}"><small>${T2("Left after costs", "खर्च के बाद बचा")}</small><b>${s.profit != null ? rupee(s.profitPerAcre ?? s.profit) : "—"}</b><small>${s.profitPerAcre != null ? T2("per acre", "प्रति एकड़") : T2("in all", "कुल")}</small></div>
+    </div>
+    ${s.income == null ? `<p class="hint">${T2("Add the price you got to see income and what was left.", "आमदनी और बचत देखने के लिए मिला भाव जोड़ें।")}</p>` : ""}
+    <details class="sw-more"><summary>${ic("list-checks")}${T2(`What went in (${r.inputs.length})`, `क्या-क्या लगा (${r.inputs.length})`)}</summary>
+      <ul class="sw-list">${r.inputs.slice().sort((a, b) => a.date.localeCompare(b.date)).map((e) => `<li><span class="sw-li-ic" style="background:${KIND_TONE[e.kind]}">${ic(Sown.KINDS[e.kind].icon)}</span><span class="sw-li-t"><b>${L_(Sown.KINDS[e.kind])}</b><small>${fmtDate(e.date)}${sownEntryText(e) ? " · " + esc(sownEntryText(e)) : ""}</small></span>${+e.cost > 0 ? `<span class="sw-li-c">${rupee(+e.cost)}</span>` : ""}</li>`).join("")}</ul>
+      <button type="button" class="linkbtn" data-reopen>${ic("rotate-ccw")}${T2("Not harvested yet? Move back to growing", "अभी नहीं कटी? वापस चालू फसल में डालें")}</button>
+    </details>
+  </article>`;
+}
+function renderCrops() {
+  const box = $("#cropsBox"); if (!box) return;
+  $("#cropsTitle").textContent = T2("My sown crops", "मेरी बोई फसलें");
+  const today = isoToday();
+  const growing = sown.filter((r) => !r.harvest).sort((a, b) => b.sownOn.localeCompare(a.sownOn));
+  const past = sown.filter((r) => r.harvest).sort((a, b) => b.harvest.on.localeCompare(a.harvest.on));
+  const addForm = `<form id="cropAddForm" class="card cropform">
+      <h3>${ic("sprout")}${T2("Add a crop already sown", "पहले से बोई फसल जोड़ें")}</h3>
+      <div class="sw-grid">
+        <label class="f"><span>${T2("Crop", "फसल")}</span><select id="caCrop">${CROPS.map((c) => `<option value="${c.id}">${esc(L_(c))}</option>`).join("")}<option value="other">${T2("Another crop", "दूसरी फसल")}</option></select></label>
+        <label class="f hidden" id="caNameL"><span>${T2("Crop name", "फसल का नाम")}</span><input id="caName" type="text" maxlength="30"></label>
+        <label class="f"><span>${T2("Variety (optional)", "किस्म (चाहें तो)")}</span><input id="caVar" type="text" maxlength="30" placeholder="${T2("e.g. HD 3086", "जैसे HD 3086")}"></label>
+        <label class="f"><span>${T2("Sowing date", "बुवाई की तारीख़")}</span><input id="caDate" type="date" max="${today}" required></label>
+        <label class="f"><span>${T2("Area (acres)", "रकबा (एकड़)")}</span><input id="caAcres" type="number" min="0.1" step="any" inputmode="decimal" value="${profile.land_size_acres || ""}"></label>
+        ${state.fields.length ? `<label class="f"><span>${T2("Which field (optional)", "कौन सा खेत (चाहें तो)")}</span><select id="caField"><option value="">${T2("Not linked", "नहीं जोड़ा")}</option>${state.fields.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join("")}</select></label>` : ""}
+        <label class="f"><span>${T2("Seed cost (₹, optional)", "बीज का खर्च (₹, चाहें तो)")}</span><input id="caSeed" type="number" min="0" step="1" inputmode="numeric"></label>
+      </div>
+      <div class="row"><button class="btn" type="submit">${ic("circle-check")}${T2("Save crop", "फसल सेव करें")}</button><button class="btn line" type="button" id="caCancel">${T2("Cancel", "रद्द करें")}</button></div>
+    </form>`;
+  box.innerHTML = `<p class="hint">${T2("Write down a crop that is already in your field and everything you put into it: seed, fertiliser, water, sprays, labour and machines, with the cost. The app adds up the money, the fertiliser and the days, and keeps every past crop as history. All of it stays on this phone.", "जो फसल खेत में पहले से है उसे और उसमें लगी हर चीज़ लिखें: बीज, खाद, पानी, छिड़काव, मज़दूरी और मशीन, खर्च के साथ। ऐप पैसा, खाद और दिन जोड़ता है, और हर पुरानी फसल इतिहास में रखता है। यह सब इसी फ़ोन में रहता है।")}</p>
+    ${state.cropAdd || !sown.length ? addForm : `<button class="btn big" type="button" id="cropAddBtn">${ic("plus")}${T2("Add a crop already sown", "पहले से बोई फसल जोड़ें")}</button>`}
+    ${growing.length ? `<h3 class="sec">${T2("In the field now", "अभी खेत में")}</h3>${growing.map((r) => sownGrowingCard(r, today)).join("")}` : ""}
+    ${past.length ? `<h3 class="sec">${T2("Past crops", "पुरानी फसलें")}</h3>${past.map(sownPastCard).join("")}` : ""}`;
+  // add a crop
+  if ($("#cropAddBtn")) $("#cropAddBtn").onclick = () => { state.cropAdd = true; renderCrops(); $("#caCrop")?.focus(); };
+  if ($("#cropAddForm")) {
+    $("#caCrop").onchange = () => $("#caNameL").classList.toggle("hidden", $("#caCrop").value !== "other");
+    if ($("#caCancel")) $("#caCancel").onclick = () => { state.cropAdd = false; renderCrops(); };
+    $("#cropAddForm").onsubmit = (e) => {
+      e.preventDefault();
+      const cropId = $("#caCrop").value, date = $("#caDate").value;
+      if (!date) { toast(T2("Please enter the sowing date.", "कृपया बुवाई की तारीख़ भरें।"), 3000); return; }
+      if (cropId === "other" && !$("#caName").value.trim()) { toast(T2("Please write the crop name.", "कृपया फसल का नाम लिखें।"), 3000); return; }
+      const rec = { id: "s" + Date.now().toString(36), crop: cropId, cropName: cropId === "other" ? $("#caName").value.trim().slice(0, 30) : undefined, variety: $("#caVar").value.trim().slice(0, 30) || undefined,
+        sownOn: date, acres: +$("#caAcres").value > 0 ? +$("#caAcres").value : undefined, fieldId: $("#caField")?.value || undefined, inputs: [] };
+      if (+$("#caSeed").value > 0) rec.inputs.push({ id: "e" + Date.now().toString(36), kind: "seed", date, cost: +$("#caSeed").value });
+      sown.push(rec); saveSown(); state.cropAdd = false; state.cropsOpen = rec.id;
+      toast(T2(`${sownName(rec)} saved. Add what you have put in so far.`, `${sownName(rec)} सेव हो गई। अब तक जो डाला वह जोड़ें।`), 3500);
+      renderCrops();
+    };
+  }
+  $$("#cropsBox .sowncard, #cropsBox .sownpast").forEach((el) => {
+    const r = sown.find((x) => x.id === el.dataset.rid); if (!r) return;
+    const del = $("[data-sdel]", el);
+    del.onclick = () => {
+      if (!del.classList.contains("sure")) { del.classList.add("sure"); del.innerHTML = T2("Delete?", "मिटाएं?"); setTimeout(() => { if (del.isConnected && del.classList.contains("sure")) renderCrops(); }, 4000); return; }
+      sown = sown.filter((x) => x.id !== r.id); saveSown(); renderCrops();
+    };
+    if ($("[data-reopen]", el)) $("[data-reopen]", el).onclick = () => { delete r.harvest; saveSown(); renderCrops(); };
+    const add = $(".sw-add", el); if (!add) return;
+    add.addEventListener("toggle", () => { if (add.open) state.cropsOpen = r.id; else if (state.cropsOpen === r.id) state.cropsOpen = null; });
+    const form = $(".sw-form", el);
+    const kindOf = () => $(".kindpick .on", el)?.dataset.kind || "fert";
+    const hint = () => {
+      const e = { product: $(".swProd", el).value, qty: $(".swQty", el).value, unit: $(".swUnit", el).value }, k = kindOf();
+      const mrp = k === "fert" ? Sown.suggestedCost(e) : null;
+      $(".swHint", el).textContent = mrp ? T2(`At the government MRP this is about ${rupee(mrp)}. Enter what you actually paid.`, `सरकारी MRP पर यह लगभग ${rupee(mrp)} है। जो असल में दिया वह भरें।`) : "";
+      $(".swCost", el).placeholder = mrp ? String(mrp) : T2("e.g. 1350", "जैसे 1350");
+    };
+    $$(".kindpick [data-kind]", el).forEach((b) => (b.onclick = () => {
+      $$(".kindpick [data-kind]", el).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); });
+      const k = b.dataset.kind; state.cropsKind = k;
+      $("[data-fertonly]", el).classList.toggle("hidden", k !== "fert");
+      $(".swUnit", el).innerHTML = (KIND_UNITS[k] || ["times"]).map((u) => `<option value="${u}">${L_(Sown.UNITS[u])}</option>`).join("");
+      hint();
+    }));
+    ["input", "change"].forEach((ev) => form.addEventListener(ev, hint));
+    hint();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const k = kindOf(), qty = +$(".swQty", el).value, cost = +$(".swCost", el).value;
+      if (!(qty > 0) && !(cost > 0) && !$(".swNote", el).value.trim()) { toast(T2("Enter how much, the cost, or a note.", "कितना, खर्च या नोट भरें।"), 3000); return; }
+      r.inputs.push({ id: "e" + Date.now().toString(36), kind: k, date: $(".swDate", el).value || isoToday(), product: k === "fert" ? $(".swProd", el).value : undefined,
+        qty: qty > 0 ? qty : undefined, unit: qty > 0 ? $(".swUnit", el).value : undefined, cost: cost > 0 ? cost : undefined, note: $(".swNote", el).value.trim().slice(0, 80) || undefined });
+      saveSown(); state.cropsOpen = r.id; renderCrops();
+    };
+    $$("[data-edrop]", el).forEach((b) => (b.onclick = () => { r.inputs = r.inputs.filter((x) => x.id !== b.dataset.edrop); saveSown(); state.cropsOpen = r.id; renderCrops(); }));
+    const hf = $(".sw-hform", el);
+    if (hf) hf.onsubmit = (e) => {
+      e.preventDefault();
+      const q = +$(".hvQ", el).value;
+      if (!(q > 0)) { toast(T2("Enter the total yield in quintals.", "कुल उपज क्विंटल में भरें।"), 3000); return; }
+      r.harvest = { on: $(".hvDate", el).value || isoToday(), quintals: q, price: +$(".hvP", el).value > 0 ? +$(".hvP", el).value : undefined };
+      saveSown(); toast(T2(`${sownName(r)} moved to past crops.`, `${sownName(r)} पुरानी फसलों में चली गई।`), 3000); renderCrops();
+    };
+  });
+}
+
 /* ---------------- My farm: every saved field with its last result and its diary ---------------- */
-function renderFarm() { renderFarm0(); appendLook($("#farmBox")); }
+function renderFarm() {
+  renderFarm0();
+  const g = sown.filter((r) => !r.harvest).length, p = sown.length - g;
+  const row = `<div class="card rowlist">${rowLink("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"), sown.length ? T2(`${g} in the field, ${p} in history`, `${g} खेत में, ${p} इतिहास में`) : T2("Add a crop already sown, with seed, fertiliser and costs", "पहले से बोई फसल जोड़ें, बीज, खाद और खर्च के साथ"))}</div>`;
+  const pf = $("#farmBox .profile"); if (pf) pf.insertAdjacentHTML("afterend", row); else $("#farmBox").insertAdjacentHTML("afterbegin", row);
+  appendLook($("#farmBox"));
+}
 // light or dark screen, on the My farm page (the top bar keeps only what is used every day)
 function appendLook(box) {
   const night = document.documentElement.dataset.theme === "night";
@@ -1148,14 +1328,19 @@ function renderFarm0() {
   });
   // backup: every saved field with its diary, as one file the farmer keeps
   $("#backupBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "krishi-mitra-haryana", saved: new Date().toISOString(), fields: state.fields }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "krishi-mitra-haryana", saved: new Date().toISOString(), fields: state.fields, sown }, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `krishi-mitra-fields-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   $("#restoreFile").onchange = async (e) => {
     const file = e.target.files[0]; if (!file) return;
     try {
       const j = JSON.parse(await file.text()), list = Array.isArray(j.fields) ? j.fields.filter((x) => x && typeof x.param === "string" && typeof x.name === "string") : null;
-      if (!list || !list.length) throw new Error("empty");
+      const crops = Sown.clean(j.sown);
+      if ((!list || !list.length) && !crops.length) throw new Error("empty");
+      const haveS = new Set(sown.map((x) => x.id)); let addedS = 0;
+      crops.forEach((x) => { if (!haveS.has(x.id)) { sown.push(x); addedS++; } });
+      if (addedS) saveSown();
+      if (!list || !list.length) { toast(T2(`${addedS} crop record(s) added from the backup.`, `बैकअप से ${addedS} फसल रिकॉर्ड जोड़े गए।`), 4000); renderFarm(); return; }
       // add fields that are not here yet; never overwrite what is on the phone
       const have = new Set(state.fields.map((x) => x.param)); let added = 0;
       list.forEach((x) => { if (!have.has(x.param)) { state.fields.push({ id: String(x.id || Date.now().toString(36) + added), name: String(x.name).slice(0, 30), param: x.param, acres: +x.acres || undefined, place: typeof x.place === "string" ? x.place : "", created: x.created || "", crop: x.crop && typeof x.crop === "object" ? x.crop : {}, events: x.events && typeof x.events === "object" ? x.events : {}, records: Array.isArray(x.records) ? x.records.filter((r) => r && r.date).map((r) => ({ id: String(r.id || ""), type: String(r.type || "note"), date: String(r.date).slice(0, 10), note: String(r.note || "").slice(0, 80) })) : [] }); added++; } });
@@ -2472,7 +2657,7 @@ function renderHome() {
   $("#homeBox").innerHTML = `<div class="mast"><div class="mast-t"><h2>${T2("Namaste", "नमस्ते")}</h2><p class="mast-tags">${k ? `<span>${L_(k)}</span>` : ""}<span>${ic("map-pin")}${esc(L_(d))}</span></p></div><img class="mast-logo" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food"></div>
     <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${ic(icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
-    <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
+    <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
     <h3 class="sec">${T2("Sell and earn", "बेचना और कमाई")}</h3><div class="tiles t-sell">${tile("prices", "indian-rupee", T2("Mandi prices", "मंडी भाव"))}${tile("sell", "store", T2("Sell my crop", "फसल बेचें"))}${tile("ledger", "wallet", T2("Sales and payments", "बिक्री और भुगतान"))}${tile("store", "truck", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"))}</div>
     <h3 class="sec">${T2("Learn and get help", "सीखें और मदद पाएं")}</h3><div class="tiles t-learn">${tile("solve", "search", T2("Find the right help", "सही मदद खोजें"))}${tile("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"))}${tile("kvk", "phone", T2("KVK and helpline", "KVK और हेल्पलाइन"))}${tile("techniques", "book-open-text", T2("Farming methods", "खेती के तरीके"))}${tile("exp", "users", T2("Farmer experiences", "किसानों के अनुभव"))}${tile("inst", "graduation-cap", T2("Universities", "विश्वविद्यालय"))}</div>
     <div class="homefoot"><button type="button" class="linkbtn" data-go="farm">${ic("user-round")}${T2("Change my details", "मेरी जानकारी बदलें")}</button><button type="button" class="linkbtn" data-go="about">${ic("info")}${T2("About this app", "इस ऐप के बारे में")}</button></div>`;

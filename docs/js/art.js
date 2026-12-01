@@ -67,5 +67,5 @@ export const CROP_ICON = { wheat: "wheat", barley: "wheat", paddy: "wheat", basm
 export const PAGE_ICON = {
   techniques: "book-open-text", schemes: "landmark", kvk: "phone", inst: "graduation-cap", solve: "search", exp: "users", sell: "store", ledger: "wallet",
   store: "truck", fpo: "users", year: "calendar", soilcard: "soil-card", board: "handshake", prices: "indian-rupee", weather: "cloud-sun", advice: "sprout",
-  farm: "user-round", plan: "apple", share: "handshake", about: "info", more: "layers", admin: "shield-check",
+  farm: "user-round", crops: "sprout", plan: "apple", share: "handshake", about: "info", more: "layers", admin: "shield-check",
 };

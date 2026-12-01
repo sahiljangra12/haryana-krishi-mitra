@@ -1823,3 +1823,78 @@ details.cropmore > :last-child { margin-bottom: 0.8rem; }
 .topic .tp-ic .ic { width: 1.2rem; height: 1.2rem; stroke-width: 2; }
 .topic b { display: block; font-size: 0.92rem; font-weight: 650; line-height: 1.25; color: var(--soil); }
 .topic small { color: var(--soil-2); font-size: 0.78rem; }
+
+/* ---------------- My sown crops (1 Dec 2026) ---------------- */
+.cropform h3 { display: flex; align-items: center; gap: 0.45rem; }
+.sw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 0.7rem; margin: 0.4rem 0 0.8rem; }
+.sw-grid .f.wide { grid-column: 1 / -1; }
+@media (max-width: 360px) { .sw-grid { grid-template-columns: 1fr; } }
+.sw-grid .f { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.sw-grid input, .sw-grid select { width: 100%; min-width: 0; }
+.qtyrow { display: grid; grid-template-columns: 1fr 1.1fr; gap: 0.35rem; }
+.hidden { display: none !important; }
+.sowncard, .sownpast { display: flex; flex-direction: column; gap: 0.7rem; }
+.sw-h { display: flex; align-items: center; gap: 0.7rem; }
+.sw-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: var(--green); color: #fff; }
+.sw-ic.past { background: var(--fill-2, var(--chip)); color: var(--soil-2); }
+.sw-ic .ic { width: 1.5rem; height: 1.5rem; }
+.sw-t { flex: 1; min-width: 0; }
+.sw-t h3 { margin: 0; font-size: 1.12rem; line-height: 1.25; }
+.sw-var { font-weight: 500; color: var(--soil-2); font-size: 0.9rem; }
+.sw-t small { color: var(--soil-2); font-size: 0.84rem; }
+.growbar { height: 10px; border-radius: 999px; background: var(--fill, var(--chip)); overflow: hidden; }
+.growbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4fae78, var(--green)); transition: width 0.6s var(--ease, ease); }
+.growrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.growrow b { font-size: 1rem; }
+.growrow b span { font-weight: 500; color: var(--soil-2); }
+.stagechip { padding: 0.2rem 0.65rem; border-radius: 999px; background: var(--green-l); color: var(--green); font-size: 0.84rem; font-weight: 650; }
+.sowncard > .hint { margin: -0.3rem 0 0; font-size: 0.86rem; }
+.kpi3, .kpi4 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+.kpi4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 520px) { .kpi4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi3 > div, .kpi4 > div { padding: 0.6rem 0.65rem; border-radius: 12px; background: var(--paper-2); display: flex; flex-direction: column; gap: 0.05rem; min-width: 0; }
+.kpi3 b, .kpi4 b { font-size: 1.12rem; font-weight: 700; color: var(--soil); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi3 small, .kpi4 small { font-size: 0.74rem; color: var(--soil-2); line-height: 1.3; }
+.kpi4 .pos b { color: var(--green); } .kpi4 .neg b { color: var(--risk); }
+.nutbox { padding: 0.75rem 0.8rem; border-radius: 12px; background: var(--paper-2); }
+.nutbox h4 { display: flex; align-items: center; gap: 0.4rem; margin: 0 0 0.55rem; font-size: 0.92rem; font-weight: 650; }
+.nutbox h4 .ic { color: var(--green); }
+.nutrow { display: grid; grid-template-columns: 7.2rem 1fr auto; align-items: center; gap: 0.5rem; margin: 0.35rem 0; font-size: 0.84rem; }
+.nutrow b { font-weight: 600; font-size: 0.8rem; white-space: nowrap; }
+.nutbar { height: 8px; border-radius: 999px; background: var(--fill, var(--chip)); overflow: hidden; }
+.nutbar i { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+.nutrow.over .nutbar i { background: var(--mustard-d); }
+.nutrow.over b { color: var(--mustard-d); }
+.nutbox .hint { margin: 0.5rem 0 0; font-size: 0.78rem; }
+.spendbar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; }
+.spendbar i { display: block; height: 100%; min-width: 4px; }
+.spendleg { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; font-size: 0.8rem; color: var(--soil-2); margin-top: -0.3rem; }
+.spendleg span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.spendleg i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.sw-add, .sw-harv, .sw-more { border-radius: 12px; background: var(--paper-2); }
+.sw-add > summary, .sw-harv > summary, .sw-more > summary { display: flex; align-items: center; gap: 0.45rem; padding: 0.75rem 0.85rem; font-weight: 650; font-size: 0.96rem; cursor: pointer; list-style: none; color: var(--green); }
+.sw-add > summary::-webkit-details-marker, .sw-harv > summary::-webkit-details-marker, .sw-more > summary::-webkit-details-marker { display: none; }
+.sw-add > summary::after, .sw-harv > summary::after, .sw-more > summary::after { display: none; }
+.sw-harv > summary, .sw-more > summary { color: var(--soil); }
+.sw-harv > summary .ic, .sw-more > summary .ic { color: var(--soil-2); }
+.sw-form, .sw-hform { padding: 0 0.85rem 0.9rem; }
+.sw-more .sw-list { padding: 0 0.85rem; }
+.sw-more .linkbtn { margin: 0.2rem 0.85rem 0.8rem; }
+.kindpick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; margin-bottom: 0.6rem; }
+.kindpick button { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.5rem 0.2rem; border: 0; border-radius: 12px; background: var(--paper); color: var(--soil); font-size: 0.74rem; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 0.2s ease, transform 0.2s var(--ease, ease); }
+.kindpick button .ic { width: 1.3rem; height: 1.3rem; color: var(--green); }
+.kindpick button.on { background: var(--green); color: var(--on-ink); }
+.kindpick button.on .ic { color: inherit; }
+.kindpick button:active { transform: scale(0.95); }
+.swHint { margin: -0.3rem 0 0.6rem; font-size: 0.82rem; }
+.swHint:empty { display: none; }
+.sw-list { list-style: none; margin: 0; padding: 0; }
+.sw-list li { display: flex; align-items: center; gap: 0.65rem; padding: 0.55rem 0; }
+.sw-list li + li { border-top: 0.5px solid var(--line-2); }
+.sw-li-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #fff; }
+.sw-li-ic .ic { width: 1.05rem; height: 1.05rem; stroke-width: 2; }
+.sw-li-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sw-li-t b { font-size: 0.94rem; font-weight: 600; }
+.sw-li-t small { font-size: 0.8rem; color: var(--soil-2); overflow-wrap: anywhere; }
+.sw-li-c { font-weight: 650; font-size: 0.92rem; white-space: nowrap; }
+.sw-list .linkbtn { padding: 0.3rem; color: var(--soil-2); }
