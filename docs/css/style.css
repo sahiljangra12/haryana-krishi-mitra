@@ -2408,3 +2408,26 @@ body[data-tab="home"] .top:not(.scrolled) .lang button.on { background: var(--so
 html[lang="hi"] .top .brand h1 { font-family: "Anek KM", var(--sans); font-size: 1.75rem; font-weight: 800; letter-spacing: 0.01em; line-height: 1.1; }
 @media (min-width: 761px) { .top .brand h1 { font-size: 1.9rem; } html[lang="hi"] .top .brand h1 { font-size: 2rem; } }
 @media (max-width: 360px) { .top .brand h1 { font-size: 1.35rem; letter-spacing: 0.05em; } html[lang="hi"] .top .brand h1 { font-size: 1.5rem; } }
+
+/* ---------------- the black panel's field: crops grow in the furrows, birds fly over ---------------- */
+.ts-furrows { animation: tsPlough 3.6s cubic-bezier(0.25, 0.6, 0.2, 1) 0.3s both, tsSettle 1.4s ease 4.6s both; }
+.topstrip.again .ts-furrows { animation-name: tsPlough2, tsSettle2; animation-delay: 0s, 4.3s; }
+.topstrip.again2 .ts-furrows { animation-name: tsPlough, tsSettle; animation-delay: 0s, 4.3s; }
+@keyframes tsSettle { to { opacity: 0.32; } }
+@keyframes tsSettle2 { to { opacity: 0.32; } }
+.ts-crops { position: absolute; left: calc(1rem + 96px); right: 10px; bottom: calc(78px - 52px); height: 30px; pointer-events: none; }
+@media (min-width: 761px) { .ts-crops { left: calc(max(1rem, 50vw - 34rem) + 110px); bottom: calc(88px - 59px); height: 34px; } }
+.ts-crops .stalk { position: absolute; bottom: 0; width: 12px; height: 28px; margin-left: -6px; transform-origin: 50% 100%;
+  transform: scaleY(var(--h)); animation: cropGrow 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both, cropSway var(--sw) ease-in-out calc(var(--d) + 1.3s) infinite alternate; }
+@media (min-width: 761px) { .ts-crops .stalk { width: 14px; height: 32px; margin-left: -7px; } }
+@keyframes cropGrow { 0% { transform: scaleY(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: scaleY(var(--h)); opacity: 1; } }
+@keyframes cropSway { from { transform: scaleY(var(--h)) skewX(-5deg); } to { transform: scaleY(var(--h)) skewX(5deg); } }
+/* birds: a few cross the panel now and then, flapping */
+.ts-birds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.bird { position: absolute; left: 0; top: 14px; width: 18px; height: 8px; opacity: 0; color: rgba(255, 255, 255, 0.85); animation: birdFly 16s linear 5s infinite; }
+.bird svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; animation: birdFlap 0.42s ease-in-out infinite alternate; transform-origin: 50% 60%; }
+.bird.b2 { top: 24px; width: 14px; animation-delay: 5.7s; } .bird.b2 svg { animation-duration: 0.36s; }
+.bird.b3 { top: 9px; width: 12px; animation-delay: 6.3s; } .bird.b3 svg { animation-duration: 0.39s; }
+@keyframes birdFly { 0% { transform: translateX(100vw) translateY(0); opacity: 0; } 3% { opacity: 1; } 40% { transform: translateX(45vw) translateY(-5px); } 72% { transform: translateX(12vw) translateY(3px); opacity: 1; } 78%, 100% { transform: translateX(-40px) translateY(0); opacity: 0; } }
+@keyframes birdFlap { from { transform: scaleY(1); } to { transform: scaleY(-0.55); } }
+@media (prefers-reduced-motion: reduce) { .ts-crops .stalk { animation: none; } .ts-birds { display: none; } }

@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202080000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202080000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202080000";
-import * as Voice from "./voice.js?v=20261202080000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202080000";
-import * as Pheno from "./phenology.js?v=20261202080000";
-import { askIntent, cropInText } from "./ask.js?v=20261202080000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202080000";
-import * as Land from "./landtype.js?v=20261202080000";
-import * as Farmer from "./farmer.js?v=20261202080000";
-import * as Remote from "./remote.js?v=20261202080000";
-import * as Dir from "./directory.js?v=20261202080000";
-import * as Planner from "./planner.js?v=20261202080000";
-import * as Doctor from "./doctor.js?v=20261202080000";
-import * as Field from "./field.js?v=20261202080000";
-import * as RS from "./rs.js?v=20261202080000";
-import * as src from "./sources.js?v=20261202080000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202080000";
-import * as card from "./soilcard.js?v=20261202080000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202080000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202080000";
-import * as A from "./art.js?v=20261202080000";
-import * as Sown from "./sown.js?v=20261202080000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202080000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202100000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202100000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202100000";
+import * as Voice from "./voice.js?v=20261202100000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202100000";
+import * as Pheno from "./phenology.js?v=20261202100000";
+import { askIntent, cropInText } from "./ask.js?v=20261202100000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202100000";
+import * as Land from "./landtype.js?v=20261202100000";
+import * as Farmer from "./farmer.js?v=20261202100000";
+import * as Remote from "./remote.js?v=20261202100000";
+import * as Dir from "./directory.js?v=20261202100000";
+import * as Planner from "./planner.js?v=20261202100000";
+import * as Doctor from "./doctor.js?v=20261202100000";
+import * as Field from "./field.js?v=20261202100000";
+import * as RS from "./rs.js?v=20261202100000";
+import * as src from "./sources.js?v=20261202100000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202100000";
+import * as card from "./soilcard.js?v=20261202100000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202100000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202100000";
+import * as A from "./art.js?v=20261202100000";
+import * as Sown from "./sown.js?v=20261202100000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202100000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -3164,10 +3164,24 @@ const goAttrs = (go) => { const [tab, arg] = go.split(":"); return tab === "plan
 document.addEventListener("load", (e) => { if (e.target.classList?.contains("ban-photo")) e.target.classList.add("ok"); }, true);
 /* top panel: the logo's tractor drives across the whole black panel from the right edge and parks in the logo.
    The drive itself is pure CSS, so it plays even before the app's code has loaded; a tap on the logo plays it again. */
+/* crops grow in the ploughed rows: the right end was ploughed first, so it sprouts first; then they sway */
+function stripCrops(sinceStart) {
+  const box = $("#tsCrops"), strip = $("#topStrip"); if (!box || !strip) return;
+  const w = box.clientWidth || strip.clientWidth, n = Math.max(8, Math.round(w / 13));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.innerHTML = Array.from({ length: n }, (_, i) => {
+    const f = (i + 0.5) / n;                                   // 0 at the logo, 1 at the right edge
+    const pass = 0.3 + 3.6 * (1 - Math.sqrt(f));               // when the tractor went past (its drive eases out)
+    const grow = (reduce ? 0 : pass + 0.6 - sinceStart).toFixed(2), h = (0.78 + ((i * 37) % 23) / 100).toFixed(2);
+    return `<svg class="stalk" style="left:${(f * 100).toFixed(2)}%;--d:${grow}s;--h:${h};--sw:${(2.6 + (i % 5) * 0.35).toFixed(2)}s"><use href="#crop-stalk"/></svg>`;
+  }).join("");
+}
+stripCrops(performance.now() / 1000);
 document.addEventListener("click", (e) => {
   const lg = e.target.closest(".striplogo"); if (!lg) return;
   e.preventDefault();
   const st = $("#topStrip"); st.classList.toggle("again"); st.classList.toggle("again2", !st.classList.contains("again"));
+  stripCrops(0);
   if (state.tab !== "home") showTab("home");
 });
 /* the logo: the supplied artwork's own shape, drawn in the screen's text colour on a clear background */

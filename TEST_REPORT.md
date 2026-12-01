@@ -331,3 +331,7 @@ Frames captured at 0.6, 1.1, 1.7, 2.4 and 3.6 seconds on Home: the tractor enter
 ## Bigger app name, 2 December 2026
 
 "Krishi Mitra" in panel 2 is now large and bold (condensed bold capitals in English, heavy Anek in Hindi), checked at 320, 390 and 1280 px in both languages: it fits beside the buttons and nothing scrolls sideways. Tests and the whole-app check pass.
+
+## Crops and birds in the top panel, 2 December 2026
+
+Frames every 0.1 s for 8 s on a phone: the tractor ploughs from right to left; the crops sprout from the right end first and reach full height about 6 s after opening; three birds cross the panel, flapping, from about 5 s and every 16 s after. Checked on a phone (30 plants) and on a 1280 px desktop (a full row across the panel). Unit tests, farmer journeys and the whole-app check pass.
