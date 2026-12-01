@@ -66,7 +66,7 @@ export const STR = {
   bare: { en: "Bare", hi: "खाली" },
   dense: { en: "Dense crop", hi: "घनी फसल" },
   cardFormats: { en: "Photo (JPG, PNG) or PDF", hi: "फोटो (JPG, PNG) या PDF" },
-  footerData: { en: "Data: Copernicus Sentinel-2 via Microsoft Planetary Computer, ISRIC SoilGrids, Open-Meteo, NASA POWER, Agmarknet (data.gov.in). Maps: OpenStreetMap, Esri. Photos: Wikimedia Commons contributors.", hi: "डेटा: Copernicus Sentinel-2 (Microsoft Planetary Computer), ISRIC SoilGrids, Open-Meteo, NASA POWER, Agmarknet (data.gov.in)। नक्शे: OpenStreetMap, Esri। फोटो: Wikimedia Commons योगदानकर्ता।" },
+  footerData: { en: "Data: Copernicus Sentinel-2 via Microsoft Planetary Computer, NASA GIBS (HLS 30 m, VIIRS, MODIS), ISRO Bhuvan (NRSC land use), ISRIC SoilGrids, Open-Meteo, NASA POWER, Agmarknet (data.gov.in). Maps: OpenStreetMap, Esri. Photos: Wikimedia Commons contributors.", hi: "डेटा: Copernicus Sentinel-2 (Microsoft Planetary Computer), NASA GIBS (HLS 30 मी., VIIRS, MODIS), ISRO भुवन (NRSC भूमि उपयोग), ISRIC SoilGrids, Open-Meteo, NASA POWER, Agmarknet (data.gov.in)। नक्शे: OpenStreetMap, Esri। फोटो: Wikimedia Commons योगदानकर्ता।" },
   sourceCode: { en: "Source code", hi: "सोर्स कोड" },
   fieldFromSky: { en: "Your field on the satellite map", hi: "सैटेलाइट नक्शे पर आपका खेत" },
   bestMatch: { en: "Best match", hi: "सबसे उपयुक्त" },

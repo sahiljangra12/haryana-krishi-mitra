@@ -87,6 +87,17 @@ export const gibsTiles = (key, date) => {
   const L = NASA[key];
   return `${GIBS}/${L.id}/default/${date}/GoogleMapsCompatible_Level${L.lvl}/{z}/{y}/{x}.${L.ext}`;
 };
+/* NASA Harmonized Landsat and Sentinel-2 (HLS): a 30 m true-colour picture from Landsat 8/9 (L30) and
+   Sentinel-2 A/B/C (S30), published by GIBS as one layer per day, transparent where no satellite passed.
+   Together they see a spot about every 2 to 3 days, and arrive 2 to 4 days after the pass. */
+export const HLS_IDS = ["HLS_S30_Nadir_BRDF_Adjusted_Reflectance", "HLS_L30_Nadir_BRDF_Adjusted_Reflectance"];
+export const hlsTiles = (id, date) => `${GIBS}/${id}/default/${date}/GoogleMapsCompatible_Level12/{z}/{y}/{x}.png`;
+/** the days to stack, oldest first, so the newest pass is drawn last and shows on top */
+export function hlsDays(today, n = 4, lagDays = 2) {
+  const end = new Date(today + "T00:00:00Z").getTime() - lagDays * 864e5, out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(end - i * 864e5).toISOString().slice(0, 10));
+  return out;
+}
 // Products arrive with a delay: use the newest date that should exist
 export function nasaDate(key, chosen) {
   const L = NASA[key];

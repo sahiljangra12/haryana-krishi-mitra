@@ -192,3 +192,20 @@ export const PHOTOS = {
 };
 export const CROP_PHOTO = {"wheat": "wheat", "mustard": "mustard", "barley": "barley", "potato": "potato", "paddy": "paddy", "basmati": "basmati", "cotton": "cotton", "bajra": "bajra", "maize": "maize", "sugarcane": "sugarcane", "gram": "gram", "onion_rabi": "onion_rabi", "moong": "moong", "guar": "guar", "moong_summer": "summermoong"};
 export const TECH_PHOTO = {"dsr": "dsr", "mpmv": "mpmv", "happyseeder": "happyseeder", "zerotill": "zerotill", "drip": "drip", "awd": "awd", "ipm": "ipm", "seedtreat": "seedtreat", "shc": "shc", "greenmanure": "greenmanure", "summermoong": "summermoong", "lcc": "lcc", "fpo": "fpo"};
+
+/* Full-screen pictures for the Home hero and the page banners: Wikimedia Commons originals of 3,264 to
+   5,456 pixels wide, served at 960, 1920 and 3840 pixels so a phone loads a small copy and a 4K screen the
+   large one. Two are from Haryana (Sirsa/Fatehabad, and a 2024 wheat field), three from neighbouring Punjab. */
+const C = "https://upload.wikimedia.org/wikipedia/commons/";
+export const HERO = [
+  { id: "punjabkhet", path: "f/f3/Punjab_de_khet.jpg", w: 5376, title: "Green and cheerful morning in fields", place: { en: "Punjab", hi: "पंजाब" }, license: "CC BY-SA 4.0", author: "Param1989", page: "https://commons.wikimedia.org/wiki/File:Punjab_de_khet.jpg" },
+  { id: "jatfarms", path: "f/f9/Green_farms_of_Jats_in_Haryana.jpg", w: 3648, title: "Green farms near Sirsa and Fatehabad, Haryana", place: { en: "Sirsa, Haryana", hi: "सिरसा, हरियाणा" }, license: "CC BY-SA 3.0", author: "Last Emperor", page: "https://commons.wikimedia.org/wiki/File:Green_farms_of_Jats_in_Haryana.jpg" },
+  { id: "wheatpunjab", path: "d/d3/Wheat_in_Punjab%2C_India.jpg", w: 5456, title: "Wheat in Punjab, India", place: { en: "Punjab", hi: "पंजाब" }, license: "CC BY-SA 4.0", author: "Satpal Dandiwal", page: "https://commons.wikimedia.org/wiki/File:Wheat_in_Punjab,_India.jpg" },
+  { id: "aloona", path: "5/5f/Aloona_Tola_village_wheat_fields_ariel_view.JPG", w: 4320, title: "Wheat fields of Aloona Tola from above", place: { en: "Punjab", hi: "पंजाब" }, license: "CC BY-SA 3.0", author: "Parmveer Singh Laadi", page: "https://commons.wikimedia.org/wiki/File:Aloona_Tola_village_wheat_fields_ariel_view.JPG" },
+  { id: "wheatharyana", path: "9/9c/Wheat_fields_IN_Haryana.jpg", w: 3264, title: "Wheat fields in Haryana", place: { en: "Haryana", hi: "हरियाणा" }, license: "CC0", author: "Aman Rania", page: "https://commons.wikimedia.org/wiki/File:Wheat_fields_IN_Haryana.jpg" },
+];
+const fileName = (h) => h.path.split("/").pop();
+/** the address of one copy: a standard Wikimedia width, or the original when it is not wider than that */
+export const heroURL = (h, w) => (w >= h.w ? C + h.path : `${C}thumb/${h.path}/${w}px-${fileName(h)}`);
+/** srcset for an <img>: 960, 1920 and 3840 pixels wide, each only if the original is larger, then the original */
+export const heroSrcset = (h) => [960, 1920, 3840].filter((w) => w < h.w).map((w) => `${heroURL(h, w)} ${w}w`).concat(`${C + h.path} ${h.w}w`).join(", ");

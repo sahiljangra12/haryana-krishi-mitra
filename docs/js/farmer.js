@@ -37,7 +37,7 @@ export const TYPE_IDS = Object.keys(FARMER_TYPES);
 /* ---------------- the stored profile ---------------- */
 export const PROFILE_KEY = "km-profile";
 export const emptyProfile = () => ({
-  version: 1, language: null, location: { district: null },
+  version: 1, name: null, language: null, location: { district: null },
   farmer_category: null,            // seasonal | medium_term | long_term
   land_ownership: null,             // own | leased_in | both | none
   land_size_acres: null,
@@ -49,10 +49,17 @@ export const emptyProfile = () => ({
   land_share: { role: null, trees: null },                 // role: owner | cultivator ; trees: none | young | grown
   updated_at: null,
 });
+/** a name to greet the farmer with: letters (any script), spaces, dots and hyphens, at most 30 characters */
+export function cleanName(v) {
+  if (typeof v !== "string") return null;
+  const n = v.normalize("NFC").replace(/[^\p{L}\p{M}\s.'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+  return n || null;
+}
 // Anything read back from storage is checked field by field, so a damaged or hand-edited entry cannot break the app
 export function cleanProfile(raw) {
   const p = emptyProfile(), r = raw && typeof raw === "object" ? raw : {};
   const one = (v, list) => (list.includes(v) ? v : null), bool = (v) => (v === true || v === false ? v : null);
+  p.name = cleanName(r.name);
   p.language = one(r.language, ["hi", "en"]);
   p.location.district = typeof r.location?.district === "string" ? r.location.district.slice(0, 40) : null;
   p.farmer_category = one(r.farmer_category, TYPE_IDS);

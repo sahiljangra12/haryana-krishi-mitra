@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201210000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201210000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201210000";
-import * as Voice from "./voice.js?v=20261201210000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201210000";
-import * as Pheno from "./phenology.js?v=20261201210000";
-import { askIntent, cropInText } from "./ask.js?v=20261201210000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201210000";
-import * as Land from "./landtype.js?v=20261201210000";
-import * as Farmer from "./farmer.js?v=20261201210000";
-import * as Remote from "./remote.js?v=20261201210000";
-import * as Dir from "./directory.js?v=20261201210000";
-import * as Planner from "./planner.js?v=20261201210000";
-import * as Doctor from "./doctor.js?v=20261201210000";
-import * as Field from "./field.js?v=20261201210000";
-import * as RS from "./rs.js?v=20261201210000";
-import * as src from "./sources.js?v=20261201210000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201210000";
-import * as card from "./soilcard.js?v=20261201210000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201210000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201210000";
-import * as A from "./art.js?v=20261201210000";
-import * as Sown from "./sown.js?v=20261201210000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201210000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202000000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202000000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202000000";
+import * as Voice from "./voice.js?v=20261202000000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202000000";
+import * as Pheno from "./phenology.js?v=20261202000000";
+import { askIntent, cropInText } from "./ask.js?v=20261202000000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202000000";
+import * as Land from "./landtype.js?v=20261202000000";
+import * as Farmer from "./farmer.js?v=20261202000000";
+import * as Remote from "./remote.js?v=20261202000000";
+import * as Dir from "./directory.js?v=20261202000000";
+import * as Planner from "./planner.js?v=20261202000000";
+import * as Doctor from "./doctor.js?v=20261202000000";
+import * as Field from "./field.js?v=20261202000000";
+import * as RS from "./rs.js?v=20261202000000";
+import * as src from "./sources.js?v=20261202000000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202000000";
+import * as card from "./soilcard.js?v=20261202000000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202000000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202000000";
+import * as A from "./art.js?v=20261202000000";
+import * as Sown from "./sown.js?v=20261202000000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202000000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -100,6 +100,8 @@ const TABS = ["crops", "land", "advice", "weather", "prices", "farm", "more", "s
 const PARENT = { crops: "farm", advice: "home", weather: "home", more: "home", about: "home", soilcard: "farm", plan: "farm", share: "farm", year: "farm", techniques: "know", exp: "know", kvk: "know", inst: "know", schemes: "know", solve: "know", prices: "market", sell: "market", ledger: "market", fpo: "market", store: "market", board: "market", admin: "home" };
 let navDepth = 0; // how many steps the phone's back button can take inside the app
 const ROOT_TABS = ["home", "land", "know", "market", "farm"];
+// which hero photograph heads which page (index into HERO); other pages get one picked from their name
+const PAGE_PHOTO = { advice: 4, weather: 1, techniques: 3, crops: 2, prices: 1, soilcard: 4, farm: 0, plan: 3, year: 2, exp: 0, about: 0 };
 function showTab(name, push = true) {
   const was = state.tab || "land";
   document.body.dataset.nav = ROOT_TABS.includes(name) && (push || ROOT_TABS.includes(was)) ? "tab" : push ? "push" : "pop";
@@ -125,6 +127,12 @@ function showTab(name, push = true) {
   document.body.dataset.tab = name;
   const th = $(`#tab-${name} .tabhead`);
   if (th && A.PAGE_ICON[name] && !th.querySelector(".th-ic")) { const h2 = th.querySelector("h2"); if (h2) h2.insertAdjacentHTML("beforebegin", `<span class="th-ic">${ic(A.PAGE_ICON[name])}</span>`); }
+  // every page opens under a full-width field photograph with its title laid over it
+  if (th && !th.classList.contains("has-photo") && name !== "land") {
+    const h = HERO[PAGE_PHOTO[name] ?? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % HERO.length];
+    th.classList.add("has-photo");
+    th.insertAdjacentHTML("afterbegin", `<span class="th-photo" aria-hidden="true"><img class="ban-photo" srcset="${heroSrcset(h)}" sizes="100vw" src="${heroURL(h, 960)}" alt="" decoding="async"></span>`);
+  }
   state.tab = name;
   if (push && name !== was) { try { history.pushState({ tab: name }, "", "#" + name); navDepth++; } catch {} }
 }
@@ -520,8 +528,12 @@ function progress(done, total) {
 }
 
 /* ---------------- map layers ---------------- */
+let hlsLayers = [];
+const HLS_TOP_MAX = 14; // closer than this the sharper 10 m Sentinel-2 picture is shown, even when a 30 m pass is newer
+const ATTR_NASA_HLS = "NASA HLS (Landsat 8/9, Sentinel-2), GIBS";
 async function applyLayers() {
   [s2Layer, modisLayer, isroLayer].forEach((l) => l && map.removeLayer(l));
+  hlsLayers.forEach((l) => map.removeLayer(l)); hlsLayers = [];
   s2Layer = modisLayer = isroLayer = null;
   const ov = rs.overlay;
   if (ov === "nasa") modisLayer = L.tileLayer(RS.gibsTiles("modis", rs.date), { maxNativeZoom: 9, maxZoom: MAX_SHARP, zIndex: 2, attribution: ATTR_NASA }).addTo(map);
@@ -532,14 +544,22 @@ async function applyLayers() {
     if (ov === "true") modisLayer = L.tileLayer(RS.gibsTiles("noaa20", rs.date), { maxNativeZoom: 9, maxZoom: DAILY_MAX, zIndex: 2, attribution: ATTR_NASA }).addTo(map);
     const opacity = ov === "true" || ov === "false" ? 1 : rs.opacity;
     const sc = rs.scene || rs.auto;
-    if (sc) s2Layer = L.tileLayer(RS.sceneTiles(sc.id, ov), { minZoom: 8, maxNativeZoom: 15, maxZoom: MAX_SHARP, zIndex: 3, opacity, crossOrigin: "anonymous", attribution: ATTR_S2 });
+    if (sc) s2Layer = L.tileLayer(RS.sceneTiles(sc.id, ov), { minZoom: 8, maxNativeZoom: 15, maxZoom: MAX_SHARP, zIndex: 30, opacity, crossOrigin: "anonymous", attribution: ATTR_S2 });
     else {
       rs.mosaic = rs.mosaic || (await RS.latestMosaic(30, 5).catch(() => null));
-      if (rs.mosaic && rs.overlay === ov) s2Layer = L.tileLayer(RS.mosaicTiles(rs.mosaic.sid, ov), { minZoom: 9, maxNativeZoom: 15, maxZoom: MAX_SHARP, zIndex: 3, opacity, attribution: ATTR_S2 });
+      if (rs.mosaic && rs.overlay === ov) s2Layer = L.tileLayer(RS.mosaicTiles(rs.mosaic.sid, ov), { minZoom: 9, maxNativeZoom: 15, maxZoom: MAX_SHARP, zIndex: 30, opacity, attribution: ATTR_S2 });
     }
     if (s2Layer) s2Layer.addTo(map);
+    // NASA HLS 30 m passes of the last four days, newest on top; a pass newer than the Sentinel-2 picture is drawn above it
+    if (ov === "true") {
+      const s2date = (rs.scene || rs.auto)?.date || "";
+      RS.hlsDays(isoToday()).forEach((d, i) => RS.HLS_IDS.forEach((id, j) => {
+        const z = (d > s2date ? 40 : 10) + i * 2 + j;
+        hlsLayers.push(L.tileLayer(RS.hlsTiles(id, d), { minZoom: DAILY_MAX + 1, maxNativeZoom: 12, maxZoom: d > s2date ? HLS_TOP_MAX : MAX_SHARP, zIndex: z, attribution: ATTR_NASA_HLS }).addTo(map));
+      }));
+    }
   }
-  if (rs.isro) isroLayer = L.tileLayer.wms(src.BHUVAN_WMS, { layers: src.BHUVAN_LULC, format: "image/png", transparent: true, version: "1.1.1", opacity: 0.55, maxZoom: MAX_SHARP, zIndex: 4, attribution: "ISRO Bhuvan (NRSC)" }).addTo(map);
+  if (rs.isro) isroLayer = L.tileLayer.wms(src.BHUVAN_WMS, { layers: src.BHUVAN_LULC, format: "image/png", transparent: true, version: "1.1.1", opacity: 0.55, maxZoom: MAX_SHARP, zIndex: 60, attribution: "ISRO Bhuvan (NRSC)" }).addTo(map);
   await applyNasa();
   labels[rs.names ? "addTo" : "remove"](map);
   updateBadge(); renderLegend(); renderViewChips();
@@ -553,7 +573,7 @@ async function applyNasa() {
       rs.fireCount = pts.length;
       nasaOverlays[k] = L.layerGroup(pts.map((f) => L.circleMarker([f.lat, f.lon], { radius: 5, color: "#fff", weight: 1, fillColor: "#ff3b1f", fillOpacity: 0.95 })
         .bindPopup(`<b>${T2("Fire seen by satellite", "सैटेलाइट ने आग देखी")}</b><br>${f.date}<br>VIIRS NOAA-20`)));
-    } else nasaOverlays[k] = L.tileLayer(RS.gibsTiles(k, RS.nasaDate(k, rs.date)), { maxNativeZoom: RS.NASA[k].lvl, maxZoom: MAX_SHARP, zIndex: 5, opacity: rs.opacity, attribution: ATTR_NASA });
+    } else nasaOverlays[k] = L.tileLayer(RS.gibsTiles(k, RS.nasaDate(k, rs.date)), { maxNativeZoom: RS.NASA[k].lvl, maxZoom: MAX_SHARP, zIndex: 70, opacity: rs.opacity, attribution: ATTR_NASA });
     nasaOverlays[k].addTo(map);
   }
 }
@@ -566,6 +586,7 @@ function updateBadge() {
   const far = Math.round(map.getZoom()) <= DAILY_MAX;
   if (ov === "true" && far) txt = T2(`NASA daily picture of ${fmtDate(rs.date)} (${agoText(rs.date)}). Cloud and smog show as white. Zoom in for a closer picture.`, `NASA की रोज़ की तस्वीर, ${fmtDate(rs.date)} (${agoText(rs.date)})। बादल और धुंध सफ़ेद दिखते हैं। पास की तस्वीर के लिए नक्शा बड़ा करें।`);
   else if (ov !== "none" && ov !== "nasa" && far) txt = T2("Zoom in to see the satellite image", "सैटेलाइट तस्वीर देखने के लिए नक्शा बड़ा करें");
+  else if (ov === "true" && Math.round(map.getZoom()) <= HLS_TOP_MAX) txt += T2(". Newer 30 m NASA passes of the last few days are drawn on top; cloud shows as white.", "। पिछले कुछ दिनों की नई 30 मी. NASA तस्वीरें ऊपर दिखाई गई हैं; बादल सफ़ेद दिखते हैं।");
   if (rs.nasa.fires && rs.fireCount != null) txt += `, ${rs.fireCount} ${T2("fires", "जगह आग")}`;
   $("#imgBadge").innerHTML = `${ic(ov === "none" ? "image" : "satellite")}<span>${esc(txt)}</span>`;
 }
@@ -1333,7 +1354,9 @@ function renderFarm() {
   renderFarm0();
   const g = sown.filter((r) => !r.harvest).length, p = sown.length - g;
   const row = `<div class="card rowlist">${rowLink("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"), sown.length ? T2(`${g} in the field, ${p} in history`, `${g} खेत में, ${p} इतिहास में`) : T2("Add a crop already sown, with seed, fertiliser and costs", "पहले से बोई फसल जोड़ें, बीज, खाद और खर्च के साथ"))}</div>`;
-  const pf = $("#farmBox .profile"); if (pf) pf.insertAdjacentHTML("afterend", row); else $("#farmBox").insertAdjacentHTML("afterbegin", row);
+  const nameRow = `<div class="card rowlist">${rowLink("name", "user-round", profile.name ? T2(`Name: ${esc(profile.name)}`, `नाम: ${esc(profile.name)}`) : T2("Add your name", "अपना नाम जोड़ें"), T2("The app greets you by name", "ऐप आपको नाम से बुलाता है"))}</div>`;
+  const pf = $("#farmBox .profile"); if (pf) pf.insertAdjacentHTML("afterend", nameRow + row); else $("#farmBox").insertAdjacentHTML("afterbegin", nameRow + row);
+  const nb = $('#farmBox [data-go="name"]'); if (nb) { nb.removeAttribute("data-go"); nb.onclick = () => showWelcome("name"); }
   appendLook($("#farmBox"));
 }
 // light or dark screen, on the My farm page (the top bar keeps only what is used every day)
@@ -2211,8 +2234,8 @@ async function renderWeather() {
 /* ---------------- about ---------------- */
 function renderAbout() {
   const hi = getLang() === "hi";
-  const credits = `<h3>${t("credits")}</h3><ul class="credits">${Object.values(PHOTOS).map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.author)}, ${esc(p.license)}</li>`).join("")}</ul><p class="hint">${hi ? "आइकन: कृषि मित्र के लिए बनाए गए। सैटेलाइट चित्र: Esri World Imagery, Copernicus Sentinel-2।" : "Icons: drawn for Krishi Mitra. Satellite imagery: Esri World Imagery, Copernicus Sentinel-2."}</p>`;
-  $("#aboutBox").innerHTML = `<img class="logofull" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food">` + (hi ? `
+  const credits = `<h3>${t("credits")}</h3><ul class="credits">${[...HERO, ...Object.values(PHOTOS)].map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.author)}, ${esc(p.license)}</li>`).join("")}</ul><p class="hint">${hi ? "आइकन: कृषि मित्र के लिए बनाए गए। सैटेलाइट चित्र: Esri World Imagery, Copernicus Sentinel-2।" : "Icons: drawn for Krishi Mitra. Satellite imagery: Esri World Imagery, Copernicus Sentinel-2."}</p>`;
+  $("#aboutBox").innerHTML = `${kmLogo("logofull")}` + (hi ? `
     <h2>कृषि मित्र हरियाणा क्या है?</h2>
     <p>यह एक मुफ़्त, खुला वेब ऐप है जो हरियाणा के किसानों को खुले सैटेलाइट, मौसम, मिट्टी और मंडी डेटा से फसल योजना बनाने में मदद करता है। कोई लॉगिन नहीं, कोई डेटा इकट्ठा नहीं किया जाता।</p>
     <h3>यह कैसे काम करता है</h3>
@@ -2420,7 +2443,7 @@ function setGate(on) {
   for (const sel of [".top", ".tabs", "main"]) { const el = $(sel); if (el) el.inert = on; }
 }
 function showWelcome(start = "lang") {
-  const single = start === "type";
+  const single = start === "type" || start === "name";
   let page = start, voice = false, pick = profile.farmer_category, dist = profile.location.district || state.district.name, water = profile.irrigation;
   const steps = ["lang", "place", "type", "water"];
   const close = () => { $("#welcome").classList.add("hidden"); setGate(false); };
@@ -2428,7 +2451,7 @@ function showWelcome(start = "lang") {
     try { localStorage.setItem("km-welcomed", "1"); } catch {}
     close();
     toast(T2("Saved. You can change it any time in My farm.", "सेव हो गया। 'मेरे खेत' में जाकर इसे कभी भी बदल सकते हैं।"), 4000);
-    if (single) { if (state.tab === "farm") renderFarm(); else if (state.tab === "more") renderMore(); else if (state.tab === "plan") renderPlan(); return; }
+    if (single) { if (state.tab === "home") renderHome(); if (state.tab === "farm") renderFarm(); else if (state.tab === "more") renderMore(); else if (state.tab === "plan") renderPlan(); return; }
     // a field opened from a link or kept from before is shown at once; otherwise the farmer's own page comes first
     if (state.point) { showTab("land", false); setTimeout(() => map.invalidateSize(), 80); } else showTab("home");
     if (voice) say(state.point ? L_(SAY_GUIDE[step()]) : T2("This is your page. First, press See my field from the satellite.", "यह आपका पन्ना है। सबसे पहले, अपना खेत सैटेलाइट से देखें दबाएं।"), null);
@@ -2438,15 +2461,24 @@ function showWelcome(start = "lang") {
   const go = (p) => { page = p; paint(); };
   const paint = () => {
     const body = $("#welcomeBody");
-    if (page === "lang") {
-      body.innerHTML = `<div class="welcome"><img class="logofull" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food">${head(1, T2("Welcome to Krishi Mitra", "कृषि मित्र में स्वागत है"), T2("Four short questions first. Then the app is set up for your farming.", "पहले चार छोटे सवाल। फिर ऐप आपकी खेती के हिसाब से तैयार हो जाएगा।"))}
+    if (page === "name") {
+      body.innerHTML = `<div class="welcome">${head(1, T2("What is your name?", "आपका नाम क्या है?"), T2("The app will greet you by name. It stays on this phone.", "ऐप आपको नाम से बुलाएगा। यह इसी फ़ोन में रहता है।"))}
+        <label class="f wide wname"><span>${T2("Your name", "आपका नाम")}</span><input id="wName" type="text" autocomplete="given-name" maxlength="30" value="${esc(profile.name || "")}" placeholder="${T2("For example, Sahil", "जैसे, साहिल")}"></label>
+        <button class="btn big" type="button" id="wNameOk">${ic("circle-check")}${T2("Save", "सेव करें")}</button></div>`;
+      const ok = () => { saveProfile({ name: $("#wName").value }); finish(); };
+      $("#wNameOk").onclick = ok; $("#wName").onkeydown = (e) => { if (e.key === "Enter") ok(); };
+      setTimeout(() => $("#wName")?.focus(), 350);
+    } else if (page === "lang") {
+      body.innerHTML = `<div class="welcome">${kmLogo("logofull")}${head(1, T2("Welcome to Krishi Mitra", "कृषि मित्र में स्वागत है"), T2("Four short questions first. Then the app is set up for your farming.", "पहले चार छोटे सवाल। फिर ऐप आपकी खेती के हिसाब से तैयार हो जाएगा।"))}
+        <label class="f wide wname"><span>${T2("Your name (so we can greet you)", "आपका नाम (ताकि हम आपको नाम से बुलाएं)")}</span><input id="wName" type="text" autocomplete="given-name" maxlength="30" value="${esc(profile.name || "")}" placeholder="${T2("For example, Sahil", "जैसे, साहिल")}"></label>
         <div class="lang" role="group" aria-label="${T2("Language", "भाषा")}"><button type="button" data-wl="hi" class="${getLang() === "hi" ? "on" : ""}">हिंदी</button><button type="button" data-wl="en" class="${getLang() === "en" ? "on" : ""}">English</button></div>
         ${READ_ALOUD ? `<button class="btn big" type="button" id="wListen">${ic("volume-2")}${T2("Read the questions aloud to me", "सवाल बोलकर सुनाओ")}</button>
         <button class="btn big line" type="button" id="wRead">${T2("I will read them myself", "मैं खुद पढ़ लूंगा")}${ic("chevron-right")}</button>` : `<button class="btn big" type="button" id="wRead">${T2("Continue", "आगे बढ़ें")}${ic("chevron-right")}</button>`}
       </div>`;
-      $$("[data-wl]", body).forEach((b) => (b.onclick = () => { $(`.top .lang [data-lang="${b.dataset.wl}"]`).click(); paint(); }));
-      if ($("#wListen")) $("#wListen").onclick = () => { voice = true; setVoice(true); go("place"); };
-      $("#wRead").onclick = () => { voice = false; Voice.stop(); go("place"); };
+      const keepName = () => { const v = $("#wName")?.value; if (v != null) saveProfile({ name: v }); };
+      $$("[data-wl]", body).forEach((b) => (b.onclick = () => { keepName(); $(`.top .lang [data-lang="${b.dataset.wl}"]`).click(); paint(); }));
+      if ($("#wListen")) $("#wListen").onclick = () => { keepName(); voice = true; setVoice(true); go("place"); };
+      $("#wRead").onclick = () => { keepName(); voice = false; Voice.stop(); go("place"); };
     } else if (page === "place") {
       const q = T2("Where is your farming?", "आपकी खेती कहाँ है?"), why = T2("Choose your district. Weather, mandi prices and crop advice will then be for your area.", "अपना जिला चुनें। फिर मौसम, मंडी भाव और फसल की सलाह आपके इलाके की होगी।");
       body.innerHTML = `<div class="welcome">${head(2, q, why)}
@@ -2710,13 +2742,35 @@ const tile = (go, icon, label, sub = "") => `<button type="button" class="tile" 
 const setTitle = (id, en, hi) => ($("#" + id + "Title").textContent = T2(en, hi));
 
 /* ---------------- Home ---------------- */
-let heroOK = null;
+/* Home hero: the field photographs cross-fade every 7 seconds with a slow zoom. Only the next picture is
+   fetched, the browser picks the 960, 1920 or 3840 pixel copy for the screen, and offline the dark gradient stays. */
+let heroTimer = null, heroIdx = 0;
+const heroImg = (h, i) => `<img class="mast-slide${i === heroIdx ? " on" : ""}" ${i === heroIdx ? `srcset="${heroSrcset(h)}" src="${heroURL(h, 1920)}"` : ""} sizes="100vw" alt="" decoding="async" data-i="${i}">`;
 function heroPhoto(el) {
-  const p = PHOTOS.wheat; if (!el || !p) return;
-  const set = () => { el.style.setProperty("--hero", `url("${p.src}")`); el.classList.add("has-photo"); el.title = `${p.title}, ${p.author}, ${p.license}`; };
-  if (heroOK === true) return set();
-  if (heroOK === false) return;
-  const im = new Image(); im.onload = () => { heroOK = true; if (el.isConnected) set(); }; im.onerror = () => (heroOK = false); im.src = p.src;
+  if (!el) return;
+  clearInterval(heroTimer);
+  const slides = $$(".mast-slide", el), cap = $(".mast-cap", el), bars = $$(".mast-bars i", el);
+  const show = (i) => {
+    const im = slides[i], h = HERO[i]; if (!im) return;
+    const go = () => {
+      slides.forEach((x) => x.classList.toggle("on", x === im)); heroIdx = i;
+      el.classList.add("has-photo");
+      if (cap) cap.textContent = `${L_(h.place)} · ${T2("Photo", "फ़ोटो")}: ${h.author}, ${h.license}`;
+      bars.forEach((b, k) => { b.classList.toggle("on", k === i); b.classList.toggle("done", k < i); });
+    };
+    if (im.complete && im.naturalWidth) return go();
+    im.onload = go; im.onerror = () => {};
+    if (!im.getAttribute("srcset")) { im.setAttribute("srcset", heroSrcset(h)); im.src = heroURL(h, 1920); }
+  };
+  show(heroIdx);
+  // fetch the following picture ahead of time, so the change is instant
+  const ahead = (i) => { const im = slides[i]; if (im && !im.getAttribute("srcset")) { im.setAttribute("srcset", heroSrcset(HERO[i])); im.src = heroURL(HERO[i], 1920); } };
+  ahead((heroIdx + 1) % HERO.length);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  heroTimer = setInterval(() => {
+    if (document.hidden || state.tab !== "home" || !el.isConnected) { if (!el.isConnected) clearInterval(heroTimer); return; }
+    const n = (heroIdx + 1) % HERO.length; show(n); ahead((n + 1) % HERO.length);
+  }, 7000);
 }
 function renderHome() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null, d = state.district;
@@ -2737,7 +2791,7 @@ function renderHome() {
   const L = Dir.ledgerTotals(sales, todayISO());
   if (L.overdueCount) rows.push(["ledger", "indian-rupee", "bad", T2("Payments", "भुगतान"), T2(`${L.overdueCount} payment(s) overdue: ${money(L.overdue)}`, `${L.overdueCount} भुगतान की तारीख निकल चुकी: ${money(L.overdue)}`)]);
   const first = profile.farmer_category === "long_term" ? [tile("plan:trees", "trees", T2("Trees and intercrops", "पेड़ और बीच की फसल")), tile("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"))] : profile.farmer_category === "medium_term" ? [tile("plan:orchard", "apple", T2("Plan my orchard", "बाग की योजना"))] : [];
-  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}</h2><p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div><img class="mast-logo" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food"><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
+  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div>${kmLogo("mast-logo")}<div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
     <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${ic(icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
     <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
@@ -2745,13 +2799,14 @@ function renderHome() {
     <h3 class="sec">${T2("Learn and get help", "सीखें और मदद पाएं")}</h3><div class="tiles t-learn">${tile("solve", "search", T2("Find the right help", "सही मदद खोजें"))}${tile("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"))}${tile("kvk", "phone", T2("KVK and helpline", "KVK और हेल्पलाइन"))}${tile("techniques", "book-open-text", T2("Farming methods", "खेती के तरीके"))}${tile("exp", "users", T2("Farmer experiences", "किसानों के अनुभव"))}${tile("inst", "graduation-cap", T2("Universities", "विश्वविद्यालय"))}</div>
     <div class="homefoot"><button type="button" class="linkbtn" data-go="farm">${ic("user-round")}${T2("Change my details", "मेरी जानकारी बदलें")}</button><button type="button" class="linkbtn" data-go="about">${ic("info")}${T2("About this app", "इस ऐप के बारे में")}</button></div>`;
   heroPhoto($("#homeBox .mast"));
+  $$("#homeBox [data-name]").forEach((b) => (b.onclick = () => showWelcome("name")));
   $$("#homeBox [data-field]").forEach((b) => (b.onclick = () => { const fl = state.fields.find((x) => x.id === b.dataset.field); showTab("land"); if (fl && fieldParam() !== fl.param) openField(fl); }));
 }
 
 /* ---------------- knowledge centre ---------------- */
 function renderKnow() {
   setTitle("know", "Knowledge centre", "कृषि ज्ञान केंद्र");
-  $("#knowBox").innerHTML = `<div class="hubban">${A.art("learn", "graduation-cap", "banner")}<div><b>${T2("Learn, ask, grow", "सीखें, पूछें, आगे बढ़ें")}</b><span>${T2("Methods, schemes and people who can help", "तरीके, योजनाएं और मदद करने वाले लोग")}</span></div></div><p class="hint">${T2("Where to learn and who to ask. Every office and scheme here comes from an official page.", "कहाँ से सीखें और किससे पूछें। यहाँ का हर दफ़्तर और हर योजना किसी आधिकारिक पन्ने से ली गई है।")}</p>
+  $("#knowBox").innerHTML = `<div class="hubban">${A.art("learn", "graduation-cap", "banner")}${banPhoto(HERO[3])}<div><b>${T2("Learn, ask, grow", "सीखें, पूछें, आगे बढ़ें")}</b><span>${T2("Methods, schemes and people who can help", "तरीके, योजनाएं और मदद करने वाले लोग")}</span></div></div><p class="hint">${T2("Where to learn and who to ask. Every office and scheme here comes from an official page.", "कहाँ से सीखें और किससे पूछें। यहाँ का हर दफ़्तर और हर योजना किसी आधिकारिक पन्ने से ली गई है।")}</p>
     <div class="card rowlist">${rowLink("solve", "search", T2("Find the right help for my problem", "मेरी समस्या के लिए सही मदद खोजें"), T2("Choose the problem, see where to go", "समस्या चुनें, देखें कहाँ जाना है"))}${rowLink("kvk", "phone", T2("KVK, helpline and offices", "KVK, हेल्पलाइन और दफ़्तर"), T2("Your district's Krishi Vigyan Kendra and the Kisan Call Centre", "आपके जिले का कृषि विज्ञान केंद्र और किसान कॉल सेंटर"))}${rowLink("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"), T2("What you get, who can apply, where to apply", "क्या मिलता है, कौन ले सकता है, कहाँ आवेदन करें"))}${rowLink("inst", "graduation-cap", T2("Universities and research institutes", "विश्वविद्यालय और अनुसंधान संस्थान"), T2("Who works on which problem", "कौन किस समस्या पर काम करता है"))}</div>
     <div class="card rowlist">${rowLink("techniques", "play", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2(`${TECHNIQUES.length} methods explained`, `${TECHNIQUES.length} तरीके समझाए गए`))}${rowLink("plan", "apple", T2("Orchard and tree planning", "बाग और पेड़ की योजना"), "")}${rowLink("exp", "users", T2("Farmer experience forum", "किसान अनुभव मंच"), T2("Read what other farmers tried, and write your own", "दूसरे किसानों के अनुभव पढ़ें और अपना लिखें"))}</div>${kccCard()}`;
 }
@@ -2809,7 +2864,7 @@ let sellDraft = (() => { try { const v = JSON.parse(localStorage.getItem("km-sel
 function renderMarket() {
   setTitle("market", "Mandi and market", "मंडी और बाज़ार");
   const L = Dir.ledgerTotals(sales, todayISO());
-  $("#marketBox").innerHTML = `<div class="hubban">${A.art("market", "store", "banner")}<div><b>${T2("From harvest to payment", "कटाई से भुगतान तक")}</b><span>${T2("Price, buyers, transport and your own record", "भाव, खरीदार, ढुलाई और अपना हिसाब")}</span></div></div><p class="hint">${T2("Know the price, look at more than one way to sell, and keep a record of who paid when.", "भाव जानें, बेचने के एक से ज़्यादा रास्ते देखें, और हिसाब रखें कि किसने कब पैसा दिया।")}</p>
+  $("#marketBox").innerHTML = `<div class="hubban">${A.art("market", "store", "banner")}${banPhoto(HERO[1])}<div><b>${T2("From harvest to payment", "कटाई से भुगतान तक")}</b><span>${T2("Price, buyers, transport and your own record", "भाव, खरीदार, ढुलाई और अपना हिसाब")}</span></div></div><p class="hint">${T2("Know the price, look at more than one way to sell, and keep a record of who paid when.", "भाव जानें, बेचने के एक से ज़्यादा रास्ते देखें, और हिसाब रखें कि किसने कब पैसा दिया।")}</p>
     <div class="card rowlist">${rowLink("prices", "indian-rupee", T2("Today's mandi prices and MSP", "आज के मंडी भाव और MSP"), T2("Agmarknet prices by mandi and crop", "मंडी और फसल के हिसाब से Agmarknet के भाव"))}${rowLink("sell", "store", T2("Sell my crop: find the right buyer", "फसल बेचो: सही खरीदार खोजो"), T2("Compare with the mandi price, prepare your offer", "मंडी भाव से तुलना करें, अपनी पेशकश तैयार करें"))}${Remote.enabled() ? rowLink("board", "users", T2("Buyers and sellers board", "खरीदार और बेचने वालों की सूची"), T2("Entries from farmers and buyers, checked before they are shown", "किसानों और खरीदारों की सूचनाएं, दिखाने से पहले जांची हुई")) : ""}${rowLink("ledger", "wallet", T2("Sales and payments", "बिक्री और भुगतान का हिसाब"), sales.length ? T2(`Pending ${money(L.pending)}${L.overdueCount ? `, overdue ${money(L.overdue)}` : ""}`, `बाकी ${money(L.pending)}${L.overdueCount ? `, तारीख निकली ${money(L.overdue)}` : ""}`) : T2("Who bought, when the money is due, when it came", "किसने खरीदा, पैसा कब मिलना है, कब मिला"))}</div>
     <div class="card rowlist">${rowLink("fpo", "users", T2("Farmer producer organisations (FPO)", "किसान उत्पादक संगठन (FPO)"), T2("Selling together for a better price", "मिलकर बेचना, बेहतर भाव"))}${rowLink("store", "truck", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"), T2("What your crop needs and where to look", "आपकी फसल को क्या चाहिए और कहाँ खोजें"))}${rowLink("schemes", "landmark", T2("Price and insurance schemes", "भाव और बीमा की योजनाएं"), "")}</div>`;
 }
@@ -3048,6 +3103,11 @@ const FOR_YOU = {
   ],
 };
 const goAttrs = (go) => { const [tab, arg] = go.split(":"); return tab === "plan" ? `data-go="plan" data-plan="${arg}"` : tab === "tech" ? `data-go="techniques" data-tech="${arg}"` : `data-go="${tab}"`; };
+document.addEventListener("load", (e) => { if (e.target.classList?.contains("ban-photo")) e.target.classList.add("ok"); }, true);
+/* the logo: the supplied artwork's own shape, drawn in the screen's text colour on a clear background */
+/* a banner photograph over its drawn picture; it fades in once loaded, and the drawing stays if it cannot load */
+function banPhoto(h) { return `<img class="ban-photo" srcset="${heroSrcset(h)}" sizes="(max-width: 760px) 100vw, 760px" src="${heroURL(h, 960)}" alt="" loading="lazy" decoding="async">`; }
+function kmLogo(cls = "") { return `<span class="km-logo ${cls}" role="img" aria-label="No Farmers No Food"></span>`; }
 const rowLink = (go, icon, title, sub) => `<button type="button" class="rowlink nav" ${goAttrs(go)}><span class="vicon">${ic(icon)}</span><span class="rl-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${ic("chevron-right")}</button>`;
 function profileHTML() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null;
