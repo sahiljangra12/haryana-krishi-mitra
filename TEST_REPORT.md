@@ -327,3 +327,7 @@ Frames captured at 0.6, 1.1, 1.7, 2.4 and 3.6 seconds on Home: the tractor enter
 - **Reset:** confirmation shown; Cancel deletes nothing; Yes deletes the profile, crops, methods and settings, clears the offline copy, and the first screen (with the name field) opens again; the app then writes only its defaults (dark screen, voice off).
 - **Map photo:** on a 2x screen the photo was fetched one level deeper at every zoom (8-18 instead of 7-18). With Esri's tile map answering "zoom-19 photos exist" (faked on the test machine, which cannot reach Esri), the map allowed zoom 19 and fetched those photos, on 1x and 2x screens; with "missing", it stopped at 18.
 - 74 unit tests, 23 farmer journeys, sown crops, methods, HLS map and the whole-app check (27 pages, 320 to 1280 px, Hindi and English, dark and light) pass. Safari itself cannot be run here; the layout uses only features Safari supports.
+
+## Bigger app name, 2 December 2026
+
+"Krishi Mitra" in panel 2 is now large and bold (condensed bold capitals in English, heavy Anek in Hindi), checked at 320, 390 and 1280 px in both languages: it fits beside the buttons and nothing scrolls sideways. Tests and the whole-app check pass.

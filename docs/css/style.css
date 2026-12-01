@@ -2403,3 +2403,8 @@ body[data-tab="home"] .top:not(.scrolled) .lang button.on { background: var(--so
 .resetconfirm p { color: var(--soil); }
 .resetconfirm .linkbtn { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0 0 0.8rem; }
 .striplogo .km-logo, [data-theme="sun"] .striplogo .km-logo { color: #fff; --shine: #9fe3b4; }
+/* panel 2: the app's name, big and bold */
+.top .brand h1, body[data-tab="home"] .top:not(.scrolled) .brand h1 { font-family: var(--sx-cond); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1; }
+html[lang="hi"] .top .brand h1 { font-family: "Anek KM", var(--sans); font-size: 1.75rem; font-weight: 800; letter-spacing: 0.01em; line-height: 1.1; }
+@media (min-width: 761px) { .top .brand h1 { font-size: 1.9rem; } html[lang="hi"] .top .brand h1 { font-size: 2rem; } }
+@media (max-width: 360px) { .top .brand h1 { font-size: 1.35rem; letter-spacing: 0.05em; } html[lang="hi"] .top .brand h1 { font-size: 1.5rem; } }
