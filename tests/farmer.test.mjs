@@ -28,9 +28,10 @@ test("hero pictures: standard widths up to 3840, never wider than the original",
     assert.ok(set.every((s) => s.startsWith("https://upload.wikimedia.org/wikipedia/commons/")));
     assert.ok(h.license && h.author && h.page.startsWith("https://commons.wikimedia.org/wiki/File:"));
   }
-  assert.equal(heroURL(HERO[0], 1920), "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Punjab_de_khet.jpg/1920px-Punjab_de_khet.jpg");
-  assert.ok(heroSrcset(HERO[0]).includes("3840px-Punjab_de_khet.jpg 3840w"));
-  assert.ok(!heroSrcset(HERO[4]).includes("3840w") || HERO[4].w > 3840);
+  assert.equal(HERO.length, 4);
+  assert.equal(heroURL(HERO[1], 1920), "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Wheat_in_Punjab%2C_India.jpg/1920px-Wheat_in_Punjab%2C_India.jpg");
+  assert.ok(heroSrcset(HERO[1]).includes("3840px-Wheat_in_Punjab%2C_India.jpg 3840w"));
+  assert.ok(!heroSrcset(HERO[3]).includes("3840w") || HERO[3].w > 3840);
 });
 
 import { hlsDays, hlsTiles, HLS_IDS } from "../docs/js/rs.js";

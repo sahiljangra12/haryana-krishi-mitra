@@ -311,3 +311,7 @@ Faults found and fixed during the change: capital letters with wide spacing made
 ## Picture icons, 2 December 2026
 
 37 new picture icons on all tiles, list rows and method topic tiles; checked on a contact sheet at 64 and 34 px, then in the app in Hindi and English, dark and light. Found and fixed: the soft fill inside each picture did not show (page styles do not reach inside reused SVG symbols, so the fill is now written into the drawing), and an older rule painted every tile icon grey. Knowledge and Market showed two photos stacked (page header and old banner); the banner is now hidden when the header photo is there. 74 unit tests, 23 farmer journeys, sown crops (12), methods (14) and the whole-app check on 27 pages at 320 to 1280 px all pass.
+
+## Home slideshow: four pictures, 3.5 seconds, 2 December 2026
+
+The first picture was removed at your request; four remain, starting with Sirsa, Haryana. In the browser the slides went 1, 2, 3, 4 and back to 1, changing every 3.5 seconds, with four progress lines. Unit tests, farmer journeys and the whole-app check pass.

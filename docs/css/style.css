@@ -2303,3 +2303,7 @@ html[lang="hi"] .mast-cap { text-transform: none; letter-spacing: 0.02em; font-s
 .tile .t-ic.pt, .topic .tp-ic.pt, .rowlink .vicon.pt, .card.rowlist .rowlink .vicon.pt { color: var(--pt) !important; }
 /* the page photo header replaces the old picture banner */
 .panel:has(.tabhead.has-photo) .hubban { display: none; }
+/* four pictures, a new one every 3.5 seconds */
+.mast-slide { transition: opacity 1.1s ease, transform 1.1s ease; }
+.mast-slide.on { animation: kenBurns 5s ease-out forwards; }
+.mast-bars i.on::after { animation: barFill 3.5s linear forwards; }

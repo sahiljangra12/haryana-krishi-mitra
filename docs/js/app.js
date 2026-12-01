@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202010000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202010000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202010000";
-import * as Voice from "./voice.js?v=20261202010000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202010000";
-import * as Pheno from "./phenology.js?v=20261202010000";
-import { askIntent, cropInText } from "./ask.js?v=20261202010000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202010000";
-import * as Land from "./landtype.js?v=20261202010000";
-import * as Farmer from "./farmer.js?v=20261202010000";
-import * as Remote from "./remote.js?v=20261202010000";
-import * as Dir from "./directory.js?v=20261202010000";
-import * as Planner from "./planner.js?v=20261202010000";
-import * as Doctor from "./doctor.js?v=20261202010000";
-import * as Field from "./field.js?v=20261202010000";
-import * as RS from "./rs.js?v=20261202010000";
-import * as src from "./sources.js?v=20261202010000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202010000";
-import * as card from "./soilcard.js?v=20261202010000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202010000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202010000";
-import * as A from "./art.js?v=20261202010000";
-import * as Sown from "./sown.js?v=20261202010000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202010000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202020000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202020000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202020000";
+import * as Voice from "./voice.js?v=20261202020000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202020000";
+import * as Pheno from "./phenology.js?v=20261202020000";
+import { askIntent, cropInText } from "./ask.js?v=20261202020000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202020000";
+import * as Land from "./landtype.js?v=20261202020000";
+import * as Farmer from "./farmer.js?v=20261202020000";
+import * as Remote from "./remote.js?v=20261202020000";
+import * as Dir from "./directory.js?v=20261202020000";
+import * as Planner from "./planner.js?v=20261202020000";
+import * as Doctor from "./doctor.js?v=20261202020000";
+import * as Field from "./field.js?v=20261202020000";
+import * as RS from "./rs.js?v=20261202020000";
+import * as src from "./sources.js?v=20261202020000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202020000";
+import * as card from "./soilcard.js?v=20261202020000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202020000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202020000";
+import * as A from "./art.js?v=20261202020000";
+import * as Sown from "./sown.js?v=20261202020000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202020000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -101,7 +101,7 @@ const PARENT = { crops: "farm", advice: "home", weather: "home", more: "home", a
 let navDepth = 0; // how many steps the phone's back button can take inside the app
 const ROOT_TABS = ["home", "land", "know", "market", "farm"];
 // which hero photograph heads which page (index into HERO); other pages get one picked from their name
-const PAGE_PHOTO = { advice: 4, weather: 1, techniques: 3, crops: 2, prices: 1, soilcard: 4, farm: 0, plan: 3, year: 2, exp: 0, about: 0 };
+const PAGE_PHOTO = { advice: 3, weather: 0, techniques: 2, crops: 1, prices: 0, soilcard: 3, farm: 1, plan: 2, year: 1, exp: 3, about: 0 };
 function showTab(name, push = true) {
   const was = state.tab || "land";
   document.body.dataset.nav = ROOT_TABS.includes(name) && (push || ROOT_TABS.includes(was)) ? "tab" : push ? "push" : "pop";
@@ -2743,9 +2743,10 @@ const tile = (go, icon, label, sub = "") => `<button type="button" class="tile" 
 const setTitle = (id, en, hi) => ($("#" + id + "Title").textContent = T2(en, hi));
 
 /* ---------------- Home ---------------- */
-/* Home hero: the field photographs cross-fade every 7 seconds with a slow zoom. Only the next picture is
+/* Home hero: the four field photographs cross-fade every 3.5 seconds with a slow zoom. Only the next picture is
    fetched, the browser picks the 960, 1920 or 3840 pixel copy for the screen, and offline the dark gradient stays. */
 let heroTimer = null, heroIdx = 0;
+const HERO_MS = 3500;
 const heroImg = (h, i) => `<img class="mast-slide${i === heroIdx ? " on" : ""}" ${i === heroIdx ? `srcset="${heroSrcset(h)}" src="${heroURL(h, 1920)}"` : ""} sizes="100vw" alt="" decoding="async" data-i="${i}">`;
 function heroPhoto(el) {
   if (!el) return;
@@ -2771,7 +2772,7 @@ function heroPhoto(el) {
   heroTimer = setInterval(() => {
     if (document.hidden || state.tab !== "home" || !el.isConnected) { if (!el.isConnected) clearInterval(heroTimer); return; }
     const n = (heroIdx + 1) % HERO.length; show(n); ahead((n + 1) % HERO.length);
-  }, 7000);
+  }, HERO_MS);
 }
 function renderHome() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null, d = state.district;
@@ -2807,7 +2808,7 @@ function renderHome() {
 /* ---------------- knowledge centre ---------------- */
 function renderKnow() {
   setTitle("know", "Knowledge centre", "कृषि ज्ञान केंद्र");
-  $("#knowBox").innerHTML = `<div class="hubban">${A.art("learn", "graduation-cap", "banner")}${banPhoto(HERO[3])}<div><b>${T2("Learn, ask, grow", "सीखें, पूछें, आगे बढ़ें")}</b><span>${T2("Methods, schemes and people who can help", "तरीके, योजनाएं और मदद करने वाले लोग")}</span></div></div><p class="hint">${T2("Where to learn and who to ask. Every office and scheme here comes from an official page.", "कहाँ से सीखें और किससे पूछें। यहाँ का हर दफ़्तर और हर योजना किसी आधिकारिक पन्ने से ली गई है।")}</p>
+  $("#knowBox").innerHTML = `<div class="hubban">${A.art("learn", "graduation-cap", "banner")}${banPhoto(HERO[2])}<div><b>${T2("Learn, ask, grow", "सीखें, पूछें, आगे बढ़ें")}</b><span>${T2("Methods, schemes and people who can help", "तरीके, योजनाएं और मदद करने वाले लोग")}</span></div></div><p class="hint">${T2("Where to learn and who to ask. Every office and scheme here comes from an official page.", "कहाँ से सीखें और किससे पूछें। यहाँ का हर दफ़्तर और हर योजना किसी आधिकारिक पन्ने से ली गई है।")}</p>
     <div class="card rowlist">${rowLink("solve", "search", T2("Find the right help for my problem", "मेरी समस्या के लिए सही मदद खोजें"), T2("Choose the problem, see where to go", "समस्या चुनें, देखें कहाँ जाना है"))}${rowLink("kvk", "phone", T2("KVK, helpline and offices", "KVK, हेल्पलाइन और दफ़्तर"), T2("Your district's Krishi Vigyan Kendra and the Kisan Call Centre", "आपके जिले का कृषि विज्ञान केंद्र और किसान कॉल सेंटर"))}${rowLink("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"), T2("What you get, who can apply, where to apply", "क्या मिलता है, कौन ले सकता है, कहाँ आवेदन करें"))}${rowLink("inst", "graduation-cap", T2("Universities and research institutes", "विश्वविद्यालय और अनुसंधान संस्थान"), T2("Who works on which problem", "कौन किस समस्या पर काम करता है"))}</div>
     <div class="card rowlist">${rowLink("techniques", "play", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2(`${TECHNIQUES.length} methods explained`, `${TECHNIQUES.length} तरीके समझाए गए`))}${rowLink("plan", "apple", T2("Orchard and tree planning", "बाग और पेड़ की योजना"), "")}${rowLink("exp", "users", T2("Farmer experience forum", "किसान अनुभव मंच"), T2("Read what other farmers tried, and write your own", "दूसरे किसानों के अनुभव पढ़ें और अपना लिखें"))}</div>${kccCard()}`;
 }
@@ -2865,7 +2866,7 @@ let sellDraft = (() => { try { const v = JSON.parse(localStorage.getItem("km-sel
 function renderMarket() {
   setTitle("market", "Mandi and market", "मंडी और बाज़ार");
   const L = Dir.ledgerTotals(sales, todayISO());
-  $("#marketBox").innerHTML = `<div class="hubban">${A.art("market", "store", "banner")}${banPhoto(HERO[1])}<div><b>${T2("From harvest to payment", "कटाई से भुगतान तक")}</b><span>${T2("Price, buyers, transport and your own record", "भाव, खरीदार, ढुलाई और अपना हिसाब")}</span></div></div><p class="hint">${T2("Know the price, look at more than one way to sell, and keep a record of who paid when.", "भाव जानें, बेचने के एक से ज़्यादा रास्ते देखें, और हिसाब रखें कि किसने कब पैसा दिया।")}</p>
+  $("#marketBox").innerHTML = `<div class="hubban">${A.art("market", "store", "banner")}${banPhoto(HERO[0])}<div><b>${T2("From harvest to payment", "कटाई से भुगतान तक")}</b><span>${T2("Price, buyers, transport and your own record", "भाव, खरीदार, ढुलाई और अपना हिसाब")}</span></div></div><p class="hint">${T2("Know the price, look at more than one way to sell, and keep a record of who paid when.", "भाव जानें, बेचने के एक से ज़्यादा रास्ते देखें, और हिसाब रखें कि किसने कब पैसा दिया।")}</p>
     <div class="card rowlist">${rowLink("prices", "indian-rupee", T2("Today's mandi prices and MSP", "आज के मंडी भाव और MSP"), T2("Agmarknet prices by mandi and crop", "मंडी और फसल के हिसाब से Agmarknet के भाव"))}${rowLink("sell", "store", T2("Sell my crop: find the right buyer", "फसल बेचो: सही खरीदार खोजो"), T2("Compare with the mandi price, prepare your offer", "मंडी भाव से तुलना करें, अपनी पेशकश तैयार करें"))}${Remote.enabled() ? rowLink("board", "users", T2("Buyers and sellers board", "खरीदार और बेचने वालों की सूची"), T2("Entries from farmers and buyers, checked before they are shown", "किसानों और खरीदारों की सूचनाएं, दिखाने से पहले जांची हुई")) : ""}${rowLink("ledger", "wallet", T2("Sales and payments", "बिक्री और भुगतान का हिसाब"), sales.length ? T2(`Pending ${money(L.pending)}${L.overdueCount ? `, overdue ${money(L.overdue)}` : ""}`, `बाकी ${money(L.pending)}${L.overdueCount ? `, तारीख निकली ${money(L.overdue)}` : ""}`) : T2("Who bought, when the money is due, when it came", "किसने खरीदा, पैसा कब मिलना है, कब मिला"))}</div>
     <div class="card rowlist">${rowLink("fpo", "users", T2("Farmer producer organisations (FPO)", "किसान उत्पादक संगठन (FPO)"), T2("Selling together for a better price", "मिलकर बेचना, बेहतर भाव"))}${rowLink("store", "truck", T2("Transport and storage", "ट्रांसपोर्ट और स्टोरेज"), T2("What your crop needs and where to look", "आपकी फसल को क्या चाहिए और कहाँ खोजें"))}${rowLink("schemes", "landmark", T2("Price and insurance schemes", "भाव और बीमा की योजनाएं"), "")}</div>`;
 }
