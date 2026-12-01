@@ -1606,3 +1606,139 @@ ol.plain > li::before, ol.notes > li::before { content: counter(li); position: a
 .vcaution { border-radius: 14px; }
 .sc-more summary::after { display: none; }
 .kvkpic { margin: 0.9rem -1rem 0.8rem; height: 100px; }
+
+/* =====================================================================================
+   iOS layer (1 Dec 2026): the system grouped background and label colours, inset
+   grouped lists with hairline separators and Settings-style coloured icon squares,
+   large bold titles, filled and tinted buttons, grey filled fields, a floating
+   frosted-glass tab bar, iOS navigation motion (push, pop, fade) and sheets that rise
+   on the iOS spring curve and can be dragged down to close. Field green stays the tint.
+   ===================================================================================== */
+:root, [data-theme="sun"] {
+  --bg: #f2f2f7; --bg-2: #ffffff; --paper: #ffffff; --paper-2: #f2f2f7;
+  --soil: #1c1c1e; --soil-2: #6c6c70; --line: rgba(60, 60, 67, 0.16); --line-2: rgba(60, 60, 67, 0.26);
+  --fill: rgba(118, 118, 128, 0.12); --fill-2: rgba(118, 118, 128, 0.2); --chip: rgba(118, 118, 128, 0.12);
+  --green: #12804a; --green-d: #0d6a3c; --green-l: rgba(18, 128, 74, 0.12);
+  --canal: #2f6fb0; --canal-l: rgba(47, 111, 176, 0.12); --risk: #d0342c; --risk-l: rgba(208, 52, 44, 0.1);
+  --ink: #12804a; --sun: #12804a;
+  --bar: rgba(249, 249, 249, 0.82); --dock: rgba(255, 255, 255, 0.72);
+  --card-shadow: none; --float-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --float: 0 10px 40px -12px rgba(0, 0, 0, 0.28);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+[data-theme="night"] {
+  --bg: #000000; --bg-2: #1c1c1e; --paper: #1c1c1e; --paper-2: #2c2c2e;
+  --soil: #ffffff; --soil-2: #98989f; --line: rgba(84, 84, 88, 0.6); --line-2: rgba(84, 84, 88, 0.85);
+  --fill: rgba(118, 118, 128, 0.24); --fill-2: rgba(118, 118, 128, 0.32); --chip: rgba(118, 118, 128, 0.24);
+  --green: #30d158; --green-d: #5be07c; --green-l: rgba(48, 209, 88, 0.16);
+  --ink: #30d158; --sun: #30d158; --on-ink: #00210b; --on-sun: #00210b;
+  --canal: #64a8ff; --canal-l: rgba(100, 168, 255, 0.16); --risk: #ff6961; --risk-l: rgba(255, 105, 97, 0.16);
+  --bar: rgba(22, 22, 24, 0.8); --dock: rgba(40, 40, 44, 0.72);
+  --card-shadow: none; --float-sm: none;
+}
+body { font-size: 17px; line-height: 1.47; -webkit-font-smoothing: antialiased; }
+:root { --r-lg: 16px; --r-md: 12px; --r-sm: 10px; }
+
+/* large titles and quiet section headers */
+.tabhead h2, .result-head h2, #tab-home .tabhead h2, #tab-know .tabhead h2, #tab-market .tabhead h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+html[lang="hi"] .tabhead h2 { letter-spacing: 0; line-height: 1.3; font-size: 1.85rem; }
+.tabhead .th-ic { display: none; }
+.tabhead p, .tabhead .hint, .panel > div > p.hint:first-child { font-size: 0.94rem; color: var(--soil-2); }
+h3.sec { font-size: 0.84rem; font-weight: 600; color: var(--soil-2); text-transform: uppercase; letter-spacing: 0.02em; margin: 1.6rem 1rem 0.45rem; }
+html[lang="hi"] h3.sec { text-transform: none; letter-spacing: 0; font-size: 0.92rem; }
+.hint { color: var(--soil-2); }
+.backbtn { width: 40px; height: 40px; background: var(--fill); color: var(--green); box-shadow: none; }
+.backbtn .ic { width: 1.3rem; height: 1.3rem; stroke-width: 2.2; }
+
+/* top bar: translucent, hairline only after scrolling */
+.top { background: var(--bar); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: none; transition: box-shadow 0.2s ease; }
+.top.scrolled { box-shadow: 0 0.5px 0 var(--line-2); }
+.iconbtn, .lang { background: var(--fill); }
+.iconbtn.ask, .iconbtn.on { background: var(--green-l); color: var(--green); }
+.lang button.on { background: var(--paper); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
+[data-theme="night"] .lang button.on { background: #636366; color: #fff; }
+
+/* cards: white on grey, no shadows, continuous corners */
+.card, .tile, .tcard, .ptile, .homeask, .tprog, .card.scheme2, .card.inst, .verdict, .typecard, .callcard { box-shadow: none; border-radius: var(--r-lg); }
+.hubban, .mast { box-shadow: none; }
+.panel > div > .card, .panel > div > .verdict, .panel > div > details.card { margin-bottom: 1rem; }
+
+/* inset grouped lists, Settings style */
+.rowlist { padding: 0; overflow: hidden; }
+.rowlink { min-height: 52px; padding: 0.6rem 0.9rem; gap: 0.8rem; border-radius: 0; transition: background 0.15s ease; }
+.rowlink:active { background: var(--fill-2); }
+.rowlink + .rowlink::before { left: 3.55rem; right: 0; height: 0.5px; background: var(--line-2); }
+.rowlink .vicon, [data-theme="night"] .rowlink .vicon { width: 30px; height: 30px; border-radius: 8px; background: var(--tone, var(--green)); color: #fff; }
+.rowlink .vicon .ic { width: 1.15rem; height: 1.15rem; stroke-width: 2; }
+.rowlink.nav .vicon, [data-theme="night"] .rowlink.nav .vicon { background: var(--green); color: #fff; }
+.rowlink.info .vicon { background: var(--canal); }
+.rowlink.warn .vicon, .verdict.warn .vicon { background: #c86a3a; color: #fff; }
+.rowlink.bad .vicon { background: var(--risk); }
+[data-theme="night"] .rowlink .vicon .ic { color: #fff; }
+.rowlink b { font-size: 1rem; font-weight: 500; }
+.rowlink small { font-size: 0.82rem; }
+.rowlink > .ic:last-child { color: rgba(60, 60, 67, 0.3); width: 1rem; height: 1rem; stroke-width: 2.4; }
+[data-theme="night"] .rowlink > .ic:last-child { color: rgba(235, 235, 245, 0.3); }
+
+/* buttons: filled for the main action, tinted for the rest */
+.btn { border-radius: 12px; min-height: 50px; font-size: 1.0625rem; font-weight: 600; box-shadow: none; transition: transform 0.18s var(--ease), opacity 0.18s ease, background 0.18s ease; }
+.btn:hover { background: var(--green); filter: brightness(1.06); }
+.btn:active { transform: scale(0.97); opacity: 0.82; }
+.btn.line, .btn.ghost { background: var(--green-l); color: var(--green); box-shadow: none; }
+.btn.line:hover, .btn.ghost:hover { background: var(--green-l); filter: none; }
+.linkbtn { color: var(--green); font-weight: 500; }
+.chip, .tags span { background: var(--fill); color: var(--soil); box-shadow: none; border: 0; font-weight: 500; }
+.chip.on, .chips .chip.on, .chips.wrap .chip.on { background: var(--green); color: var(--on-ink); }
+.tile:active, .tcard:active, .ptile:active, .homeask:active, .typecard:active { transform: scale(0.97); }
+.tile, .tcard, .ptile, .homeask, .typecard { transition: transform 0.25s var(--ease); }
+
+/* fields: grey fill, no border */
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="tel"], input[type="email"], input[type="password"], select, textarea { background: var(--fill); box-shadow: none; border: 0; border-radius: 10px; min-height: 46px; font-size: 1.0625rem; }
+input:focus, select:focus, textarea:focus { background: var(--paper); box-shadow: 0 0 0 2px var(--green); }
+.searchbar { background: var(--material); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1); border-radius: 14px; }
+
+/* the tab bar: a floating sheet of frosted glass */
+@media (max-width: 760px) {
+  :root { --nav-h: 66px; }
+  .tabs { left: 14px; right: 14px; bottom: calc(10px + var(--safe-b)); height: 62px; padding: 4px; border-radius: 31px; background: var(--dock); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.25), inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+  [data-theme="night"] .tabs { box-shadow: 0 8px 32px -8px rgba(0, 0, 0, 0.7), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); }
+  .tab { border-radius: 27px; font-size: 0.66rem; font-weight: 600; gap: 1px; color: var(--soil); padding: 0; transition: background 0.3s var(--ease), color 0.2s ease; }
+  .tab .ic { width: 1.5rem; height: 1.5rem; padding: 0; background: none !important; }
+  .tab.active { background: var(--fill); color: var(--green); }
+  .tab:active { transform: scale(0.94); }
+  body { padding-bottom: calc(var(--nav-h) + 24px + var(--safe-b)); }
+  .stage { height: calc(100dvh - var(--top-h) - var(--safe-b)); }
+}
+
+/* navigation motion */
+@keyframes navPush { from { opacity: 0; transform: translate3d(32px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes navPop { from { opacity: 0; transform: translate3d(-24px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes navFade { from { opacity: 0; } to { opacity: 1; } }
+.panel.active { animation: navFade 0.22s ease-out; }
+body[data-nav="push"] .panel.active:not(#tab-land) { animation: navPush 0.38s var(--ease); }
+body[data-nav="pop"] .panel.active:not(#tab-land) { animation: navPop 0.34s var(--ease); }
+
+/* sheets rise on the iOS spring and can be dragged down */
+@keyframes sheetUp { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes dimIn { from { background: rgba(0, 0, 0, 0); } }
+.sheet:not(.hidden) { animation: dimIn 0.3s ease-out; background: rgba(0, 0, 0, 0.32); }
+.sheet:not(.hidden) .sheet-card { animation: sheetUp 0.46s var(--ease); border-radius: 14px 14px 0 0; will-change: transform; }
+@media (min-width: 761px) { .sheet:not(.hidden) .sheet-card { border-radius: 16px; } }
+.sheet-card::before { background: var(--fill-2); width: 38px; height: 5px; top: 6px; z-index: 4; }
+.sheet-close { background: var(--fill); color: var(--soil-2); width: 32px; height: 32px; }
+.sheet-close .ic { width: 1rem; height: 1rem; stroke-width: 2.6; }
+.ts-close { background: rgba(255, 255, 255, 0.85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #1c1c1e; width: 32px; height: 32px; }
+.ts-hero { border-radius: 14px 14px 0 0; }
+.toast { border-radius: 14px; background: rgba(28, 28, 30, 0.92); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); animation: toastIn 0.4s var(--ease); }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } }
+
+/* smaller touches */
+.tprog, .hubban, .mast { border-radius: 20px; }
+.ts-ben > div, .stepper, .sc-more, .sc-gets, .ts-support { border-radius: 12px; }
+.ts-ben > div { background: var(--paper-2); }
+.st-card { box-shadow: none; }
+.tile .t-ic, .tc-done, .sc-ic { border-radius: 10px; }
+details summary { -webkit-tap-highlight-color: transparent; }
+::-webkit-scrollbar { width: 0; height: 0; }
+@media (prefers-reduced-motion: reduce) { .panel.active, .sheet:not(.hidden), .sheet:not(.hidden) .sheet-card, .toast { animation: none !important; } }
+@media (max-width: 760px) { .stage { height: calc(100vh - var(--top-h) - var(--nav-h) - 22px - var(--safe-b)); height: calc(100dvh - var(--top-h) - var(--nav-h) - 22px - var(--safe-b)); } }

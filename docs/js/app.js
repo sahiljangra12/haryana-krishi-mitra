@@ -1,26 +1,26 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201123000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201123000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201123000";
-import * as Voice from "./voice.js?v=20261201123000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201123000";
-import * as Pheno from "./phenology.js?v=20261201123000";
-import { askIntent, cropInText } from "./ask.js?v=20261201123000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201123000";
-import * as Land from "./landtype.js?v=20261201123000";
-import * as Farmer from "./farmer.js?v=20261201123000";
-import * as Remote from "./remote.js?v=20261201123000";
-import * as Dir from "./directory.js?v=20261201123000";
-import * as Planner from "./planner.js?v=20261201123000";
-import * as Doctor from "./doctor.js?v=20261201123000";
-import * as Field from "./field.js?v=20261201123000";
-import * as RS from "./rs.js?v=20261201123000";
-import * as src from "./sources.js?v=20261201123000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201123000";
-import * as card from "./soilcard.js?v=20261201123000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201123000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201123000";
-import * as A from "./art.js?v=20261201123000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201123000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201124500";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201124500";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201124500";
+import * as Voice from "./voice.js?v=20261201124500";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201124500";
+import * as Pheno from "./phenology.js?v=20261201124500";
+import { askIntent, cropInText } from "./ask.js?v=20261201124500";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201124500";
+import * as Land from "./landtype.js?v=20261201124500";
+import * as Farmer from "./farmer.js?v=20261201124500";
+import * as Remote from "./remote.js?v=20261201124500";
+import * as Dir from "./directory.js?v=20261201124500";
+import * as Planner from "./planner.js?v=20261201124500";
+import * as Doctor from "./doctor.js?v=20261201124500";
+import * as Field from "./field.js?v=20261201124500";
+import * as RS from "./rs.js?v=20261201124500";
+import * as src from "./sources.js?v=20261201124500";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201124500";
+import * as card from "./soilcard.js?v=20261201124500";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201124500";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201124500";
+import * as A from "./art.js?v=20261201124500";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201124500";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -96,8 +96,10 @@ const TABS = ["land", "advice", "weather", "prices", "farm", "more", "soilcard",
 // pages that open from another section keep that section lit in the bar
 const PARENT = { advice: "home", weather: "home", more: "home", about: "home", soilcard: "farm", plan: "farm", share: "farm", year: "farm", techniques: "know", exp: "know", kvk: "know", inst: "know", schemes: "know", solve: "know", prices: "market", sell: "market", ledger: "market", fpo: "market", store: "market", board: "market", admin: "home" };
 let navDepth = 0; // how many steps the phone's back button can take inside the app
+const ROOT_TABS = ["home", "land", "know", "market", "farm"];
 function showTab(name, push = true) {
   const was = state.tab || "land";
+  document.body.dataset.nav = ROOT_TABS.includes(name) && (push || ROOT_TABS.includes(was)) ? "tab" : push ? "push" : "pop";
   $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === (PARENT[name] || name)));
   $$(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
   Voice.stop();
@@ -2918,3 +2920,31 @@ refreshMapDates();
 if (!Farmer.isComplete(profile)) showWelcome();
 if (state.point) setTimeout(() => { if (state.point && !state.report && !state.busy) analyse({ auto: true }); }, 600);
 window.__km = { state, map, get profile() { return profile; } }; // handy for debugging in the console
+
+/* ---------------- iOS feel: sheet drag-to-close, header hairline on scroll ---------------- */
+(() => {
+  // a sheet follows the finger down from its top and closes past a threshold, as on iPhone
+  let card = null, y0 = 0, dy = 0;
+  document.addEventListener("touchstart", (e) => {
+    const c = e.target.closest(".sheet:not(.hidden) .sheet-card");
+    if (!c || c.scrollTop > 0 || e.target.closest("input, textarea, select, .stepper, .leaflet-container")) return;
+    card = c; y0 = e.touches[0].clientY; dy = 0; card.style.transition = "none";
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!card) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    if (card.scrollTop > 0) { dy = 0; }
+    card.style.transform = dy ? `translateY(${dy}px)` : "";
+  }, { passive: true });
+  document.addEventListener("touchend", () => {
+    if (!card) return;
+    const c = card; card = null;
+    c.style.transition = "transform 0.32s cubic-bezier(0.32, 0.72, 0, 1)";
+    if (dy > 110) { c.style.transform = "translateY(100%)"; setTimeout(() => { c.style.transform = ""; c.style.transition = ""; if ($("#wClose") && c.closest("#welcome")) $("#wClose").click(); else if (!c.closest("#welcome")) goBack(); }, 220); }
+    else c.style.transform = "";
+  });
+  // the bar at the top shows its hairline only once the page has scrolled under it
+  const top = $(".top");
+  const onScroll = () => top && top.classList.toggle("scrolled", window.scrollY > 4);
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+})();
