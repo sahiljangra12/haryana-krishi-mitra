@@ -1,25 +1,25 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261126231807";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261126231807";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261126231807";
-import * as Voice from "./voice.js?v=20261126231807";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261126231807";
-import * as Pheno from "./phenology.js?v=20261126231807";
-import { askIntent, cropInText } from "./ask.js?v=20261126231807";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261126231807";
-import * as Land from "./landtype.js?v=20261126231807";
-import * as Farmer from "./farmer.js?v=20261126231807";
-import * as Remote from "./remote.js?v=20261126231807";
-import * as Dir from "./directory.js?v=20261126231807";
-import * as Planner from "./planner.js?v=20261126231807";
-import * as Doctor from "./doctor.js?v=20261126231807";
-import * as Field from "./field.js?v=20261126231807";
-import * as RS from "./rs.js?v=20261126231807";
-import * as src from "./sources.js?v=20261126231807";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261126231807";
-import * as card from "./soilcard.js?v=20261126231807";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261126231807";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261126231807";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261126231807";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201114500";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201114500";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201114500";
+import * as Voice from "./voice.js?v=20261201114500";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201114500";
+import * as Pheno from "./phenology.js?v=20261201114500";
+import { askIntent, cropInText } from "./ask.js?v=20261201114500";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201114500";
+import * as Land from "./landtype.js?v=20261201114500";
+import * as Farmer from "./farmer.js?v=20261201114500";
+import * as Remote from "./remote.js?v=20261201114500";
+import * as Dir from "./directory.js?v=20261201114500";
+import * as Planner from "./planner.js?v=20261201114500";
+import * as Doctor from "./doctor.js?v=20261201114500";
+import * as Field from "./field.js?v=20261201114500";
+import * as RS from "./rs.js?v=20261201114500";
+import * as src from "./sources.js?v=20261201114500";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201114500";
+import * as card from "./soilcard.js?v=20261201114500";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201114500";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201114500";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201114500";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -41,7 +41,7 @@ const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use h
 // circular match meter for crop cards
 const meter = (score) => {
   const r = 26, c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, score)) / 100;
-  return `<svg class="meter" viewBox="0 0 64 64" role="img" aria-label="${score}/100"><circle cx="32" cy="32" r="${r}" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.25)" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#f0be1e" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(f * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle">${score}</text></svg>`;
+  return `<svg class="meter" viewBox="0 0 64 64" role="img" aria-label="${score}/100"><circle cx="32" cy="32" r="${r}" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.25)" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="#7fe0a8" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(f * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle">${score}</text></svg>`;
 };
 
 const state = {
@@ -190,9 +190,9 @@ map.on("click", (e) => {
   $("#searchResults").innerHTML = "";
   if (state.drawing) {
     state.vertices.push([e.latlng.lat, e.latlng.lng]);
-    L.circleMarker(e.latlng, { radius: 6, color: "#fff", weight: 2, fillColor: "#f5a300", fillOpacity: 1 }).addTo(vertexLayer);
+    L.circleMarker(e.latlng, { radius: 6, color: "#0f5535", weight: 2, fillColor: "#ffffff", fillOpacity: 1 }).addTo(vertexLayer);
     if (poly) map.removeLayer(poly);
-    poly = L.polygon(state.vertices, { color: "#f5a300", weight: 3, fillOpacity: 0.12 }).addTo(map);
+    poly = L.polygon(state.vertices, { color: "#ffffff", weight: 3, fillColor: "#5cc48d", fillOpacity: 0.14 }).addTo(map);
     renderGuide(false);
     return;
   }
@@ -222,7 +222,7 @@ function drawSquare() {
   if (square) map.removeLayer(square);
   if (!state.point || state.vertices.length >= 3) return;
   const half = Math.sqrt((+$("#acres").value || 2) * 4046.86) / 2;
-  square = L.geoJSON(src.squareFeature(state.point[0], state.point[1], half), { style: { color: "#f5a300", weight: 3, fillOpacity: 0.1 } }).addTo(map);
+  square = L.geoJSON(src.squareFeature(state.point[0], state.point[1], half), { style: { color: "#ffffff", weight: 3, fillColor: "#5cc48d", fillOpacity: 0.12 } }).addTo(map);
 }
 function clearShape() {
   [marker, poly, square, searchPin].forEach((l) => l && map.removeLayer(l));
@@ -1250,7 +1250,7 @@ function fieldPicHTML(r) {
         <img id="fpPhoto" src="${r.photoImg || blank}" alt="${esc(t("fieldFromSky"))}">
         ${s2 ? `<img id="fpSat" class="hidden" src="${RS.sceneImage(s2.item.id, [w, s, e, n], 800, 600, "true")}" alt="" loading="lazy">` : ""}
         <canvas id="fpCells"></canvas>
-        <svg viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#f5a300" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 800 600" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}" fill="none" stroke="#0b2a1d" stroke-opacity="0.55" stroke-width="5.5" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/></svg>
         <span class="fp-label" id="fpLabel"></span>
       </div>
       <div class="fp-modes" id="fpModes">${fpAvailable(r).map((m) => `<button type="button" data-m="${m}">${L_(FP_MODES[m])}</button>`).join("")}</div>
@@ -1888,7 +1888,7 @@ async function renderWeather() {
 /* ---------------- about ---------------- */
 function renderAbout() {
   const hi = getLang() === "hi";
-  const credits = `<h3>${t("credits")}</h3><ul class="credits">${Object.values(PHOTOS).map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.author)}, ${esc(p.license)}</li>`).join("")}</ul><p class="hint">${hi ? "आइकन: Lucide (ISC लाइसेंस)। सैटेलाइट चित्र: Esri World Imagery, Copernicus Sentinel-2।" : "Icons: Lucide (ISC licence). Satellite imagery: Esri World Imagery, Copernicus Sentinel-2."}</p>`;
+  const credits = `<h3>${t("credits")}</h3><ul class="credits">${Object.values(PHOTOS).map((p) => `<li><a href="${p.page}" target="_blank" rel="noopener">${esc(p.title)}</a>, ${esc(p.author)}, ${esc(p.license)}</li>`).join("")}</ul><p class="hint">${hi ? "आइकन: कृषि मित्र के लिए बनाए गए। सैटेलाइट चित्र: Esri World Imagery, Copernicus Sentinel-2।" : "Icons: drawn for Krishi Mitra. Satellite imagery: Esri World Imagery, Copernicus Sentinel-2."}</p>`;
   $("#aboutBox").innerHTML = `<img class="logofull" src="img/logo-full.png" width="640" height="517" alt="No Farmers No Food">` + (hi ? `
     <h2>कृषि मित्र हरियाणा क्या है?</h2>
     <p>यह एक मुफ़्त, खुला वेब ऐप है जो हरियाणा के किसानों को खुले सैटेलाइट, मौसम, मिट्टी और मंडी डेटा से फसल योजना बनाने में मदद करता है। कोई लॉगिन नहीं, कोई डेटा इकट्ठा नहीं किया जाता।</p>
@@ -2020,7 +2020,7 @@ function setTheme(th) {
   try { localStorage.setItem("km-theme2", th); } catch {}
   $("#themeBtn").innerHTML = th === "sun" ? ic("moon") : ic("sun");
   $("#themeBtn").setAttribute("aria-label", th === "sun" ? t("nightMode") : t("sunMode"));
-  document.querySelector('meta[name="theme-color"]').content = th === "sun" ? "#ffffff" : "#0b0c0a";
+  document.querySelector('meta[name="theme-color"]').content = th === "sun" ? "#f4f6f3" : "#0c120f";
   chartTheme();
   const active = $(".tab.active")?.dataset.tab;
   if (state.report) renderReport();

@@ -129,7 +129,7 @@ Suggestions appear as you type. A village or PIN is an area, not a field, so the
 - **Look:** logo black as the ink, mustard-flower yellow as the one loud colour, field green for crop health. Headings and buttons use Anek Devanagari Condensed Bold (SIL Open Font License, files in `docs/fonts/`, one family for Hindi and English); reading text uses the phone's own font.
 - It's **installable** (web app manifest plus service worker): it opens from the home screen and works offline for screens already seen.
 - It **remembers the last field**. **Share on WhatsApp** sends a link (`#poly=…` or `#field=lat,lon,acres`) that reopens the same field.
-- Photos come from Wikimedia Commons (credited on the About page, listed in `docs/js/images.js`). Icons are from [Lucide](https://lucide.dev) (ISC licence). The site uses no emojis.
+- Photos come from Wikimedia Commons (credited on the About page, listed in `docs/js/images.js`). Icons are drawn for this app (`scripts/build_icons.py` writes them into `docs/index.html`), and the home and start screens use an original field illustration (`docs/img/fields.svg`). The site uses no emojis.
 
 ## Where the work happens
 There is no server and no database. The site is static files on GitHub Pages. The phone's browser asks the public data services directly, and the heavy work is done by their servers: Microsoft Planetary Computer finds the Sentinel-2 and Landsat passes, masks cloud and computes the indices and cell grids for the field; Esri, NASA, ISRO Bhuvan, ISRIC and Open-Meteo serve the rest. The only stored data is the last field, kept on the phone.

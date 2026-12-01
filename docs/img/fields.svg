@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" preserveAspectRatio="xMidYMax slice">
+  <!-- Krishi Mitra: a Haryana field at first light. Drawn for this app. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d3a28"/>
+      <stop offset="0.62" stop-color="#1b5a3d"/>
+      <stop offset="1" stop-color="#2a7350"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f7e56"/>
+      <stop offset="1" stop-color="#1f6543"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f9a70"/>
+      <stop offset="1" stop-color="#3a875e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.78" cy="0.28" r="0.42">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="360" fill="url(#sky)"/>
+  <rect width="800" height="360" fill="url(#glow)"/>
+  <circle cx="622" cy="98" r="30" fill="#ffffff" fill-opacity="0.16"/>
+  <circle cx="622" cy="98" r="18" fill="#ffffff" fill-opacity="0.2"/>
+  <!-- distant tree line and a farmhouse -->
+  <path d="M0 214 C60 206 90 200 140 204 S240 196 300 202 S420 192 480 198 S600 190 660 197 S760 192 800 196 V232 H0z" fill="#174f36"/>
+  <g fill="#123f2b">
+    <circle cx="62" cy="200" r="16"/><circle cx="84" cy="196" r="20"/><circle cx="108" cy="202" r="14"/>
+    <circle cx="352" cy="196" r="18"/><circle cx="374" cy="192" r="22"/><circle cx="398" cy="199" r="15"/>
+    <circle cx="700" cy="192" r="17"/><circle cx="722" cy="188" r="21"/><circle cx="746" cy="195" r="15"/>
+    <path d="M520 206 V188 L540 176 L560 188 V206z"/>
+  </g>
+  <rect x="533" y="193" width="9" height="13" fill="#2a7350"/>
+  <!-- far field -->
+  <path d="M0 226 H800 V262 H0z" fill="url(#far)"/>
+  <g stroke="#62aa80" stroke-width="2" stroke-opacity="0.55">
+    <path d="M0 236 H800 M0 246 H800 M0 255 H800"/>
+  </g>
+  <!-- near field: crop rows running toward the horizon -->
+  <path d="M0 258 H800 V360 H0z" fill="url(#near)"/>
+  <g stroke="#4f9e72" stroke-linecap="round" stroke-opacity="0.75">
+    <path stroke-width="3" d="M400 258 L-260 360 M400 258 L-140 360 M400 258 L-20 360 M400 258 L100 360 M400 258 L220 360 M400 258 L340 360 M400 258 L460 360 M400 258 L580 360 M400 258 L700 360 M400 258 L820 360 M400 258 L940 360 M400 258 L1060 360"/>
+  </g>
+  <g fill="#6bb88b" fill-opacity="0.5">
+    <circle cx="70" cy="334" r="5"/><circle cx="150" cy="342" r="6"/><circle cx="262" cy="330" r="4"/>
+    <circle cx="540" cy="336" r="5"/><circle cx="660" cy="344" r="6"/><circle cx="742" cy="328" r="4"/>
+  </g>
+  <rect width="800" height="360" fill="#0a2c1e" fill-opacity="0.08"/>
+</svg>

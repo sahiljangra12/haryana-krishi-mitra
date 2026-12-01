@@ -1290,3 +1290,167 @@ html[lang="hi"] .tile b { line-height: 1.3; }
 .mast::before { background: repeating-linear-gradient(90deg, rgba(18, 20, 16, 0.13) 0 3px, transparent 3px 26px); }
 .chips.wrap .chip.on, .chips .chip.on { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 h3.bigmic-t { text-align: center; font-size: 1.5rem; }
+
+/* =====================================================================================
+   Khet design language (1 Dec 2026). A calm, professional look for a working app:
+   deep field green as the one brand colour, warm white surfaces, the phone's own
+   typeface for Hindi and English, original line icons, and a field illustration
+   (img/fields.svg) in place of loud colour. No yellow anywhere. Warnings use a muted
+   clay tone, danger a muted red. The logo stays the artwork as supplied.
+   Everything above this block still applies; this block only overrides.
+   ===================================================================================== */
+:root, [data-theme="sun"] {
+  --bg: #f4f6f3; --bg-2: #ffffff; --paper: #ffffff; --paper-2: #f1f4f0;
+  --soil: #102018; --soil-2: #5b6a61; --line: #e3e8e3; --line-2: #ccd5cd;
+  --green: #146c43; --green-d: #0f5535; --green-l: #e4f1e9;
+  --mustard: #5e9f78; --mustard-d: #8a4b2c; --mustard-l: #f6ede7;
+  --canal: #2b5f8e; --canal-l: #e6eef6; --risk: #b3261e; --risk-l: #fbe9e7;
+  --on-accent: #ffffff; --chip: #edf1ed;
+  --ink: #146c43; --on-ink: #ffffff; --sun: #146c43; --on-sun: #ffffff; --dock: rgba(255, 255, 255, 0.94);
+  --bar: rgba(255, 255, 255, 0.92); --material: rgba(255, 255, 255, 0.94); --veil: rgba(244, 246, 243, 0.45);
+  --shadow: 0 12px 32px -14px rgba(16, 32, 24, 0.28);
+  --card-shadow: 0 1px 2px rgba(16, 32, 24, 0.05), 0 4px 16px -6px rgba(16, 32, 24, 0.08);
+  --float: 0 2px 8px rgba(16, 32, 24, 0.08), 0 14px 30px -12px rgba(16, 32, 24, 0.24);
+  --float-sm: 0 1px 2px rgba(16, 32, 24, 0.1), 0 4px 12px -4px rgba(16, 32, 24, 0.14);
+}
+[data-theme="night"] {
+  --bg: #0c120f; --bg-2: #111915; --paper: #141c17; --paper-2: #1b241f;
+  --soil: #e8efea; --soil-2: #9aa9a0; --line: #243029; --line-2: #33423a;
+  --green: #5cc48d; --green-d: #8ad8ad; --green-l: rgba(92, 196, 141, 0.15);
+  --mustard: #7cc49b; --mustard-d: #e3a07a; --mustard-l: rgba(227, 160, 122, 0.14);
+  --canal: #7fb0dd; --canal-l: rgba(127, 176, 221, 0.15); --risk: #f08a80; --risk-l: rgba(240, 138, 128, 0.15);
+  --on-accent: #06140d; --chip: rgba(232, 239, 234, 0.08);
+  --ink: #5cc48d; --on-ink: #06140d; --sun: #5cc48d; --on-sun: #06140d; --dock: rgba(17, 25, 21, 0.94);
+  --bar: rgba(12, 18, 15, 0.9); --material: rgba(20, 28, 23, 0.94); --veil: rgba(0, 0, 0, 0.45);
+  --card-shadow: 0 0 0 1px var(--line); --float-sm: 0 0 0 1px var(--line), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --display: var(--sans); --top-h: 60px; --r-lg: 18px; --r-md: 14px; --r-sm: 10px;
+}
+@media (max-width: 760px) { :root { --nav-h: 70px; } }
+
+/* ---- type: one family, moderate weights, sizes that fit a phone ---- */
+body { font-family: var(--sans); font-size: 16px; letter-spacing: 0; }
+h1, h2, h3, .btn, .tab, .tile b, .vbig, .homeask b, .chip, .viewchips button, .sb-go, .lang button, .iconbtn.ask, .typecard .tc-t b, .gstep, .fit, .rowlink b, .callcard b, details.card > summary, .more > summary, .bigmic-t { font-family: var(--sans); font-weight: 650; letter-spacing: -0.005em; }
+html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3, html[lang="hi"] .tile b, html[lang="hi"] .rowlink b, html[lang="hi"] .btn { letter-spacing: 0; line-height: 1.35; }
+.tabhead h2, .result-head h2 { font-size: 1.6rem; line-height: 1.2; }
+#tab-home .tabhead h2, #tab-know .tabhead h2, #tab-market .tabhead h2 { font-size: 1.7rem; }
+.tabhead p, .tabhead .hint { font-size: 0.95rem; }
+h3.sec { font-size: 1.02rem; font-weight: 650; color: var(--soil-2); margin: 1.4rem 0.25rem 0.6rem; }
+.vbig { font-size: 1.22rem; }
+::selection { background: color-mix(in srgb, var(--green) 25%, transparent); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--green) 55%, transparent); outline-offset: 2px; }
+
+/* ---- top bar ---- */
+.top { background: var(--bar); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); box-shadow: 0 1px 0 var(--line); }
+.brandlogo { height: 42px; border-radius: 10px; }
+.brand h1 { font-size: 1.12rem; font-weight: 700; color: var(--soil); }
+.iconbtn { width: 40px; height: 40px; border: 0; background: var(--chip); color: var(--soil); }
+.iconbtn.on { background: var(--green-l); color: var(--green); }
+.iconbtn.ask { background: var(--green-l); color: var(--green); font-size: 0.98rem; }
+.lang { background: var(--chip); border: 0; border-radius: 12px; padding: 3px; height: 40px; }
+.lang button { font-size: 0.9rem; font-weight: 600; color: var(--soil-2); border-radius: 9px; }
+.lang button.on, [data-theme="night"] .lang button.on { background: var(--paper); color: var(--soil); box-shadow: 0 1px 3px rgba(16, 32, 24, 0.14); }
+[data-theme="night"] .lang button.on { background: var(--paper-2); }
+
+/* ---- navigation: a light bar fixed to the bottom of the phone, the thumb's reach ---- */
+@media (max-width: 760px) {
+  .tabs { left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-b)); padding: 6px 6px calc(6px + var(--safe-b)); gap: 0; border-radius: 0; background: var(--dock); -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px); box-shadow: 0 -1px 0 var(--line); overflow: visible; }
+  .tab { color: var(--soil-2); border-radius: 14px; padding: 0.2rem 0; font-size: 0.74rem; font-weight: 600; gap: 3px; background: transparent; }
+  .tab .ic { box-sizing: content-box; width: 1.4rem; height: 1.4rem; padding: 0.28rem 1rem; border-radius: 999px; transition: background 0.18s ease; }
+  .tab.active { background: transparent; color: var(--green); font-weight: 700; }
+  .tab.active .ic { background: var(--green-l); }
+  body { padding-bottom: calc(var(--nav-h) + var(--safe-b)); }
+}
+@media (min-width: 761px) {
+  .tab.active { color: var(--green); border-bottom-color: var(--green); }
+  .tab { font-size: 1rem; }
+}
+
+/* ---- buttons, chips, inputs ---- */
+.btn { min-height: 50px; border-radius: 14px; font-size: 1.04rem; font-weight: 650; background: var(--green); color: var(--on-ink); box-shadow: 0 1px 2px rgba(16, 32, 24, 0.12); }
+.btn:hover { background: var(--green-d); }
+[data-theme="night"] .btn:hover { background: var(--green); filter: brightness(1.08); }
+.btn.line, .btn.ghost { background: var(--paper); color: var(--soil); box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.btn.line:hover, .btn.ghost:hover { background: var(--paper-2); }
+.btn.mustard, .btn.ghost.on { background: var(--green); color: var(--on-ink); }
+.guide .btn.big, .farmcard .btn.big, .welcome .btn.big { min-height: 54px; border-radius: 15px; font-size: 1.1rem; }
+#kvkBox .row .btn, #instBox .btn, #schemesBox .card .btn, #solveBox .row .btn, #solveBox .card > .btn, #sellBox .btn, #ledgerBox .btn, #fpoBox .btn, #storeBox .btn, #bdForm .btn, #adminBox .btn, #boardBox .card > .btn, #boardBox .sale .row .btn, #adminBox .row .btn, .callcard .btn { font-size: 1rem; }
+.chip, .tags span { background: var(--paper); color: var(--soil); box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 0.94rem; }
+.chip.on, .chips .chip.on, .chips.wrap .chip.on, .seg button.on, .snapseg button.on, .sizes button.on, .viewchips button.on, .mapfab button.on, .layerbar label:has(input:checked) { background: var(--green); color: var(--on-ink); border-color: var(--green); box-shadow: none; }
+.tags span { color: var(--soil-2); }
+input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="tel"], input[type="email"], input[type="password"], select, textarea { border-radius: 12px; min-height: 48px; font-size: 1rem; }
+input:focus, select:focus, textarea:focus { box-shadow: inset 0 0 0 2px var(--green), 0 0 0 4px var(--green-l); }
+.opt input, .opts input, .layerbar input, .whatif input[type="range"] { accent-color: var(--green); }
+.step-title::before, .gstep { background: var(--green); color: var(--on-ink); }
+.progress .bar { background: linear-gradient(90deg, var(--green), var(--mustard)); }
+
+/* ---- cards and rows ---- */
+.card { border-radius: var(--r-lg); box-shadow: var(--card-shadow); }
+.tile, .rowlink, .verdict, .typecard, .callcard { -webkit-user-select: none; user-select: none; }
+.vicon { width: 42px; height: 42px; border-radius: 12px; }
+.rowlink { min-height: 64px; padding: 0.75rem 0.9rem; }
+.rowlink .vicon { width: 40px; height: 40px; border-radius: 12px; }
+.rowlink b { font-size: 1.02rem; font-weight: 650; }
+.rowlink small { font-size: 0.85rem; }
+.rowlink + .rowlink::before { left: 4.3rem; }
+.rowlink.nav .vicon, [data-theme="night"] .rowlink.nav .vicon { background: var(--green-l); color: var(--green); }
+.verdict.warn .vicon, .rowlink.warn .vicon { background: var(--mustard-d); color: #fff; }
+[data-theme="night"] .verdict.warn .vicon, [data-theme="night"] .rowlink.warn .vicon { color: #1a0f08; }
+.callcard .vicon { background: var(--green); color: var(--on-ink); }
+.finding .ic, .summary-line .ic, details summary .ic { color: var(--green); }
+.day .ic.sun { color: var(--mustard-d); }
+.crop .best, .tech .photo .star { background: var(--green); color: var(--on-ink); }
+.kpi.gold::before { background: var(--green); }
+.scen .exp, .tech .sub, .install { background: var(--green-l); border-color: transparent; }
+.tech .sub .ic { color: var(--green); }
+.upload { border-color: var(--line-2); background: var(--paper-2); }
+.upload .ic { color: var(--green); }
+.typecard { border-radius: 18px; }
+.typecard.on { border-color: var(--green); background: var(--green-l); }
+.typecard.on .tc-ic { background: var(--green); color: var(--on-ink); }
+.typecard.on .tc-check { color: var(--green); }
+.typecard .tc-t b { font-size: 1.1rem; }
+.fit { font-size: 0.82rem; font-weight: 600; }
+.toast { background: #102018; color: #fff; border-radius: 14px; }
+.say { background: var(--green-l); color: var(--green); }
+.say.playing, .saybar .sayic { background: var(--green); color: var(--on-ink); }
+.say.playing::after { border-color: var(--green); }
+.saybar .saynote { color: var(--green-d); }
+.bigmic, .bigmic.sm { background: var(--green); color: var(--on-ink); box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--green) 80%, #000); }
+
+/* ---- map furniture ---- */
+.searchbar { border-radius: 16px; height: 52px; }
+.sb-go { border-radius: 12px; height: 40px; background: var(--green); color: var(--on-ink); font-size: 1rem; }
+.viewchips button { font-size: 0.92rem; font-weight: 600; }
+
+/* ---- Home ---- */
+.mast { min-height: 172px; align-items: flex-end; padding: 1.2rem 1.1rem 1.15rem 1.25rem; border-radius: 22px; color: #fff; background: #1b5a3d url("../img/fields.svg") center bottom / cover no-repeat; box-shadow: 0 14px 30px -18px rgba(13, 58, 40, 0.75); }
+.mast::before { display: none; }
+.mast h2 { color: #fff; font-size: clamp(1.9rem, 8.5vw, 2.4rem); font-weight: 700; line-height: 1.1; text-shadow: 0 1px 12px rgba(5, 25, 16, 0.35); }
+html[lang="hi"] .mast h2 { line-height: 1.25; }
+.mast-tags span { background: rgba(255, 255, 255, 0.16); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); font-family: var(--sans); font-weight: 600; font-size: 0.86rem; padding: 0.25rem 0.7rem; }
+.mast-tags .ic { color: #fff; }
+.mast-logo { align-self: flex-start; width: clamp(86px, 25vw, 120px); padding: 7px 8px; border-radius: 16px; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55); }
+.homeask, [data-theme="night"] .homeask { margin: 0.9rem 0 0; padding: 0.8rem 0.95rem; border-radius: 18px; background: var(--paper); color: var(--soil); box-shadow: var(--card-shadow); }
+.homeask b { font-size: 1.05rem; line-height: 1.25; }
+.homeask small { opacity: 1; color: var(--soil-2); font-size: 0.86rem; }
+.bigmic.sm { width: 48px; height: 48px; }
+.tiles { gap: 0.65rem; }
+.tile { min-height: 108px; padding: 0.9rem; gap: 0.55rem; border-radius: 18px; box-shadow: var(--card-shadow); }
+.tile b { font-size: 0.98rem; font-weight: 650; line-height: 1.25; }
+html[lang="hi"] .tile b { line-height: 1.35; }
+.tile .t-ic, [data-theme="night"] .tile .t-ic { width: 42px; height: 42px; border-radius: 13px; background: var(--green-l); color: var(--green); }
+.tile .t-ic .ic { width: 1.4rem; height: 1.4rem; }
+.t-sell .t-ic, [data-theme="night"] .t-sell .t-ic { background: var(--canal-l); color: var(--canal); }
+.t-learn .t-ic, [data-theme="night"] .t-learn .t-ic { background: var(--chip); color: var(--soil); }
+.tile:active { transform: scale(0.98); }
+
+/* ---- start screens: the field illustration above the logo ---- */
+.welcome:has(> .logofull)::before { content: ""; display: block; height: 128px; margin: -1.5rem -1rem 0; border-radius: 22px 22px 0 0; background: #1b5a3d url("../img/fields.svg") center bottom / cover no-repeat; }
+.welcome:has(> .logofull) .logofull { position: relative; margin-top: -74px; width: min(48vw, 190px); padding: 10px 12px; border-radius: 20px; box-shadow: var(--float); }
+.welcome h2 { font-size: 1.55rem; }
+.welcome p { font-size: 1rem; }
+.wsteps i.on { background: var(--green); }
+@media (min-width: 761px) { .mast { background-position: center 72%; min-height: 200px; } }
