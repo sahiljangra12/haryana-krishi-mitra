@@ -1,27 +1,28 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202100000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202100000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202100000";
-import * as Voice from "./voice.js?v=20261202100000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202100000";
-import * as Pheno from "./phenology.js?v=20261202100000";
-import { askIntent, cropInText } from "./ask.js?v=20261202100000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202100000";
-import * as Land from "./landtype.js?v=20261202100000";
-import * as Farmer from "./farmer.js?v=20261202100000";
-import * as Remote from "./remote.js?v=20261202100000";
-import * as Dir from "./directory.js?v=20261202100000";
-import * as Planner from "./planner.js?v=20261202100000";
-import * as Doctor from "./doctor.js?v=20261202100000";
-import * as Field from "./field.js?v=20261202100000";
-import * as RS from "./rs.js?v=20261202100000";
-import * as src from "./sources.js?v=20261202100000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202100000";
-import * as card from "./soilcard.js?v=20261202100000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202100000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202100000";
-import * as A from "./art.js?v=20261202100000";
-import * as Sown from "./sown.js?v=20261202100000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202100000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202120000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202120000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202120000";
+import * as Voice from "./voice.js?v=20261202120000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202120000";
+import * as Pheno from "./phenology.js?v=20261202120000";
+import { askIntent, cropInText } from "./ask.js?v=20261202120000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202120000";
+import * as Land from "./landtype.js?v=20261202120000";
+import * as Farmer from "./farmer.js?v=20261202120000";
+import * as Remote from "./remote.js?v=20261202120000";
+import * as Dir from "./directory.js?v=20261202120000";
+import * as Planner from "./planner.js?v=20261202120000";
+import * as Doctor from "./doctor.js?v=20261202120000";
+import * as Field from "./field.js?v=20261202120000";
+import * as RS from "./rs.js?v=20261202120000";
+import * as src from "./sources.js?v=20261202120000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202120000";
+import * as card from "./soilcard.js?v=20261202120000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202120000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202120000";
+import * as A from "./art.js?v=20261202120000";
+import * as Scene from "./scene.js?v=20261202120000";
+import * as Sown from "./sown.js?v=20261202120000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202120000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -1154,7 +1155,7 @@ function diaryHTML(f) {
 }
 /* ---------------- My sown crops: a crop already in the ground, what went into it, and past crops ---------------- */
 let sown = (() => { try { return Sown.clean(JSON.parse(localStorage.getItem("km-sown") || "[]")); } catch { return []; } })();
-const saveSown = () => { try { localStorage.setItem("km-sown", JSON.stringify(sown)); } catch {} };
+const saveSown = () => { try { localStorage.setItem("km-sown", JSON.stringify(sown)); } catch {} stripCrops(99); };
 const isoToday = () => new Date().toISOString().slice(0, 10);
 const sownCrop = (r) => CROPS.find((c) => c.id === r.crop) || null;
 const sownName = (r) => (sownCrop(r) ? L_(sownCrop(r)) : r.cropName || T2("Crop", "फसल"));
@@ -2480,7 +2481,7 @@ const chipsQ = (q, v, opts) => `<div class="chips wrap" data-q="${q}">${opts.map
 const srcList = (ids) => `<details class="card srcs"><summary>${ic("info")}${T2("Where this comes from", "यह जानकारी कहाँ से है")}</summary><ul>${ids.map((id) => `<li><a href="${Farmer.SOURCES[id].url}" target="_blank" rel="noopener">${esc(Farmer.SOURCES[id].en)}</a></li>`).join("")}</ul></details>`;
 const myWater = () => profile.irrigation || $("#water").value || "good";
 function setWater(v) { $("#water").value = v; saveProfile({ irrigation: v }); }
-function setDistrict(name) { const d = DISTRICTS.find((x) => x.name === name); if (!d) return; state.district = d; fillSelects(); saveProfile({ location: { district: d.name } }); }
+function setDistrict(name) { const d = DISTRICTS.find((x) => x.name === name); if (!d) return; state.district = d; fillSelects(); saveProfile({ location: { district: d.name } });  if (typeof stripSky === "function") stripSky(); }
 const ZONE_WORD = { NE: { en: "This is the canal and tubewell belt (north-eastern plains).", hi: "यह नहर और ट्यूबवेल वाला इलाका है (उत्तर-पूर्वी मैदान)।" }, SW: { en: "This is the drier belt (south-west: sandier soil, less rain).", hi: "यह सूखा इलाका है (दक्षिण-पश्चिम: रेतीली मिट्टी, कम बारिश)।" } };
 const GW_WORD = { stressed: { en: "Groundwater is falling in much of this district.", hi: "इस जिले के बड़े हिस्से में ज़मीन का पानी नीचे जा रहा है।" }, saline: { en: "Groundwater is salty in many places here.", hi: "यहाँ कई जगह ज़मीन का पानी खारा है।" } };
 
@@ -2840,7 +2841,7 @@ function renderHome() {
     rows.push(["weather", "cloud-sun", top ? "warn" : "good", T2("Weather", "मौसम"), top ? top.text : T2("No weather warning for the coming days.", "आने वाले दिनों के लिए मौसम की कोई चेतावनी नहीं।")]);
   } else {
     rows.push(["weather", "cloud-sun", "info", T2("Weather", "मौसम"), T2("Reading the forecast", "पूर्वानुमान देख रहे हैं")]);
-    if (!state.homeFc) { state.homeFc = true; src.forecast(d.lat, d.lon).then((fc) => { state.forecast = fc; state.forecastFor = { lat: d.lat, lon: d.lon, label: L_(d) }; if (state.tab === "home") renderHome(); }).catch(() => {}).finally(() => (state.homeFc = false)); }
+    if (!state.homeFc) { state.homeFc = true; src.forecast(d.lat, d.lon).then((fc) => { state.forecast = fc; state.forecastFor = { lat: d.lat, lon: d.lon, label: L_(d) }; stripSky(); if (state.tab === "home") renderHome(); }).catch(() => {}).finally(() => (state.homeFc = false)); }
   }
   const f = state.fields[0], crop = f && f.last ? f.last.cards.find((x) => x.key === "crop" || x.key === "land") : null;
   rows.push(crop ? ["field:" + f.id, crop.icon, crop.level, esc(f.name), `${esc(crop.big)} · ${fmtDate(f.last.at)}`] : ["land", "satellite", "info", T2("My field", "मेरा खेत"), T2("Choose your field to see its condition from the satellite.", "अपना खेत चुनें और सैटेलाइट से उसका हाल देखें।")]);
@@ -3164,24 +3165,59 @@ const goAttrs = (go) => { const [tab, arg] = go.split(":"); return tab === "plan
 document.addEventListener("load", (e) => { if (e.target.classList?.contains("ban-photo")) e.target.classList.add("ok"); }, true);
 /* top panel: the logo's tractor drives across the whole black panel from the right edge and parks in the logo.
    The drive itself is pure CSS, so it plays even before the app's code has loaded; a tap on the logo plays it again. */
-/* crops grow in the ploughed rows: the right end was ploughed first, so it sprouts first; then they sway */
+/* The farm in the top panel shows something real: the farmer's own crop at its stage (from My sown crops),
+   or Haryana's usual crop for the month; the time of day in Haryana; and today's weather from the forecast.
+   After the tractor ploughs, the plants sprout from the right end first, then sway. */
+const CROP_COL = {
+  green: { st: "#6fbf83", lf: "#5fae73", hd: "#cfe8bd" },
+  ripe: { st: "#bba878", lf: "#a99a6c", hd: "#dccb98" },
+};
+const HEAD_COL = { cotton: "#f1f1ee", mustard: "#e2d79a", gram: "#cfe0c4", potato: "#e9e4ef" };
 function stripCrops(sinceStart) {
   const box = $("#tsCrops"), strip = $("#topStrip"); if (!box || !strip) return;
-  const w = box.clientWidth || strip.clientWidth, n = Math.max(8, Math.round(w / 13));
+  const look = Scene.cropLook(sown, Object.fromEntries(CROPS.map((c) => [c.id, c])), isoToday()), pl = Scene.plantLook(look.share);
+  const col = pl.ripe ? CROP_COL.ripe : CROP_COL.green, hd = pl.ripe ? col.hd : HEAD_COL[look.crop] || col.hd;
+  const w = box.clientWidth || strip.clientWidth, n = Math.max(8, Math.round(w / (look.kind === "cane" ? 16 : 13)));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.style.cssText = `--st:${col.st};--lf:${col.lf};--hd:${hd};--ho:${pl.head ? 1 : 0}`;
+  box.dataset.kind = look.kind; box.classList.toggle("ripe", pl.ripe);
   box.innerHTML = Array.from({ length: n }, (_, i) => {
     const f = (i + 0.5) / n;                                   // 0 at the logo, 1 at the right edge
     const pass = 0.3 + 3.6 * (1 - Math.sqrt(f));               // when the tractor went past (its drive eases out)
-    const grow = (reduce ? 0 : pass + 0.6 - sinceStart).toFixed(2), h = (0.78 + ((i * 37) % 23) / 100).toFixed(2);
-    return `<svg class="stalk" style="left:${(f * 100).toFixed(2)}%;--d:${grow}s;--h:${h};--sw:${(2.6 + (i % 5) * 0.35).toFixed(2)}s"><use href="#crop-stalk"/></svg>`;
+    const grow = (reduce ? 0 : pass + 0.6 - sinceStart).toFixed(2), h = (pl.height * (0.86 + ((i * 37) % 23) / 160)).toFixed(3);
+    return `<svg class="stalk" style="left:${(f * 100).toFixed(2)}%;--d:${grow}s;--h:${h};--sw:${(2.6 + (i % 5) * 0.35).toFixed(2)}s"><use href="#crop-${look.kind}"/></svg>`;
   }).join("");
+  const lb = $("#tsLabel .tl-crop"); if (lb) lb.textContent = L_(look.label);
+  $("#tsLabel")?.setAttribute("aria-label", `${L_(look.label)}. ${T2("Open my sown crops", "मेरी बोई फसलें खोलें")}`);
 }
-stripCrops(performance.now() / 1000);
+let stripFcAsked = "";
+function stripSky() {
+  const strip = $("#topStrip"); if (!strip) return;
+  const sky = Scene.skyPhase();
+  strip.dataset.phase = sky.phase;
+  const sun = $(".ts-sun", strip);
+  if (sun && sky.sun != null) { sun.style.left = `${(8 + sky.sun * 84).toFixed(1)}%`; sun.style.top = `${(30 - Math.sin(Math.PI * sky.sun) * 22).toFixed(1)}px`; }
+  const wx = Scene.weatherLook(state.forecast && state.forecastFor && state.district && Math.abs(state.forecastFor.lat - state.district.lat) < 0.6 ? state.forecast : null);
+  strip.dataset.rain = wx?.rain ? (wx.heavy ? "heavy" : "light") : "";
+  strip.dataset.fog = wx?.fog ? "1" : "";
+  strip.style.setProperty("--clouds", wx ? wx.clouds : 0);
+  const t = $("#tsLabel .tl-wx");
+  if (t) t.textContent = wx ? `${L_(state.district)}${wx.temp != null ? ` ${wx.temp}°` : ""} · ${L_(wx.word)}` : "";
+  // the forecast is fetched once if no page has asked for it yet
+  if (!wx && state.district && stripFcAsked !== state.district.name && navigator.onLine !== false) {
+    stripFcAsked = state.district.name;
+    const d = state.district;
+    src.forecast(d.lat, d.lon).then((fc) => { state.forecast = fc; state.forecastFor = { lat: d.lat, lon: d.lon, label: L_(d) }; stripSky(); }).catch(() => {});
+  }
+}
+function stripScene(sinceStart = 0) { stripCrops(sinceStart); stripSky(); }
+stripScene(performance.now() / 1000);
+setInterval(stripSky, 10 * 60e3);
 document.addEventListener("click", (e) => {
   const lg = e.target.closest(".striplogo"); if (!lg) return;
   e.preventDefault();
   const st = $("#topStrip"); st.classList.toggle("again"); st.classList.toggle("again2", !st.classList.contains("again"));
-  stripCrops(0);
+  stripScene(0);
   if (state.tab !== "home") showTab("home");
 });
 /* the logo: the supplied artwork's own shape, drawn in the screen's text colour on a clear background */

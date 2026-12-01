@@ -335,3 +335,9 @@ Frames captured at 0.6, 1.1, 1.7, 2.4 and 3.6 seconds on Home: the tractor enter
 ## Crops and birds in the top panel, 2 December 2026
 
 Frames every 0.1 s for 8 s on a phone: the tractor ploughs from right to left; the crops sprout from the right end first and reach full height about 6 s after opening; three birds cross the panel, flapping, from about 5 s and every 16 s after. Checked on a phone (30 plants) and on a 1280 px desktop (a full row across the panel). Unit tests, farmer journeys and the whole-app check pass.
+
+## The panel's farm shows real things, 2 December 2026
+
+7 unit tests (`tests/scene.test.mjs`, 81 in total): the farmer's growing crop at its stage (wheat sown 10 Nov is day 21, "Growing"); harvested and future records skipped, newest growing one used; Haryana's usual crop for the month when nothing is recorded; plant height, ears and ripe colour by stage; time of day in India Standard Time (02:30 night, 06:15 dawn, 12:00 day with the sun at the middle, 18:15 dusk); rain only when the forecast says so (6 mm at 80 % yes; 2 mm at 30 % no), fog, clouds; every crop has a shape.
+
+In the browser, six scenes with the clock and the forecast set by the test: noon, clear, no record (Rabi season wheat, 22°, sun); night, rain, my wheat day 21 (moon, stars, rain, short shoots); dawn, cloud, wheat at day 149 in Hindi (ripe straw-coloured ears, "कटाई का समय"); dusk, my paddy day 61 (flowering panicles); my mustard (flowers); my maize in fog (tall stalks, tassels and cobs). Found and fixed: birds and the sun could pass over the label text; the label now has a dark backing and sits above them. Farmer journeys, sown crops, methods and the whole-app check pass.

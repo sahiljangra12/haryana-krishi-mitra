@@ -2431,3 +2431,50 @@ html[lang="hi"] .top .brand h1 { font-family: "Anek KM", var(--sans); font-size:
 @keyframes birdFly { 0% { transform: translateX(100vw) translateY(0); opacity: 0; } 3% { opacity: 1; } 40% { transform: translateX(45vw) translateY(-5px); } 72% { transform: translateX(12vw) translateY(3px); opacity: 1; } 78%, 100% { transform: translateX(-40px) translateY(0); opacity: 0; } }
 @keyframes birdFlap { from { transform: scaleY(1); } to { transform: scaleY(-0.55); } }
 @media (prefers-reduced-motion: reduce) { .ts-crops .stalk { animation: none; } .ts-birds { display: none; } }
+
+/* ---------------- the panel's sky: Haryana's time of day, today's weather ---------------- */
+.ts-sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ts-sky > span { position: absolute; display: block; opacity: 0; transition: opacity 1.5s ease; }
+/* dawn and dusk: a low, quiet glow at the horizon; the panel stays black above it */
+.ts-glow { left: 0; right: 0; bottom: 0; height: 60%; }
+[data-phase="dawn"] .ts-glow { opacity: 1; background: radial-gradient(80% 120% at 85% 110%, rgba(214, 140, 96, 0.38), transparent 70%); }
+[data-phase="dusk"] .ts-glow { opacity: 1; background: radial-gradient(80% 120% at 15% 110%, rgba(196, 110, 120, 0.34), transparent 70%); }
+/* night: stars and a crescent moon */
+.ts-stars { inset: 0; background-image: radial-gradient(1px 1px at 12% 22%, #fff 99%, transparent), radial-gradient(1px 1px at 31% 12%, #fff 99%, transparent), radial-gradient(1.2px 1.2px at 47% 30%, #fff 99%, transparent),
+  radial-gradient(1px 1px at 58% 9%, #fff 99%, transparent), radial-gradient(1px 1px at 69% 26%, #fff 99%, transparent), radial-gradient(1.3px 1.3px at 81% 14%, #fff 99%, transparent), radial-gradient(1px 1px at 93% 31%, #fff 99%, transparent), radial-gradient(1px 1px at 38% 40%, #fff 99%, transparent); }
+[data-phase="night"] .ts-stars { opacity: 0.75; animation: twinkle 4s ease-in-out infinite alternate; }
+@keyframes twinkle { to { opacity: 0.4; } }
+.ts-moon { top: 9px; right: 22%; width: 13px; height: 13px; border-radius: 50%; box-shadow: -4px 2px 0 0 #e9ecef; transform: rotate(-20deg); }
+[data-phase="night"] .ts-moon { opacity: 0.9; }
+/* day: a soft sun travelling across the sky with the real time */
+.ts-sun { width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #f3efe2; box-shadow: 0 0 14px 4px rgba(243, 239, 226, 0.35); }
+[data-phase="day"] .ts-sun, [data-phase="dawn"] .ts-sun, [data-phase="dusk"] .ts-sun { opacity: 0.85; }
+/* clouds: as many as today's forecast has; the sun and stars dim behind them */
+.ts-cloud { top: 8px; width: 46px; height: 12px; border-radius: 12px; background: rgba(205, 210, 214, 0.32); filter: blur(1.5px); opacity: var(--clouds, 0) !important; animation: cloudDrift 60s linear infinite; }
+.ts-cloud::before { content: ""; position: absolute; left: 10px; top: -6px; width: 20px; height: 14px; border-radius: 50%; background: inherit; }
+.ts-cloud.c2 { top: 20px; width: 34px; animation-duration: 80s; animation-delay: -30s; } .ts-cloud.c3 { top: 4px; width: 56px; animation-duration: 95s; animation-delay: -60s; }
+@keyframes cloudDrift { from { transform: translateX(105vw); } to { transform: translateX(-80px); } }
+.topstrip[style*="--clouds: 0.9"] .ts-sun, .topstrip[style*="--clouds: 0.9"] .ts-stars { opacity: 0.25 !important; }
+/* rain, only when the forecast says so */
+.ts-rain { inset: 0; background: repeating-linear-gradient(105deg, transparent 0 9px, rgba(180, 205, 230, 0.45) 9px 10px, transparent 10px 23px); background-size: 46px 46px; animation: rainFall 0.5s linear infinite; }
+[data-rain="light"] .ts-rain { opacity: 0.55; } [data-rain="heavy"] .ts-rain { opacity: 0.95; animation-duration: 0.35s; }
+@keyframes rainFall { to { background-position: -10px 46px; } }
+[data-rain]:not([data-rain=""]) .bird { display: none; }
+[data-fog="1"] .ts-glow { opacity: 1; background: linear-gradient(to top, rgba(200, 205, 210, 0.3), transparent); }
+/* the label: the crop and its stage, and today's weather; it opens My sown crops */
+.ts-label { position: absolute; right: 10px; top: 5px; z-index: 3; display: grid; justify-items: end; gap: 1px; max-width: 58%; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.72); text-align: right; cursor: pointer;
+  font-family: var(--sx-head); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.25; animation: kdScene 0.8s ease 4.2s both; }
+.ts-label span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ts-label .tl-wx { color: rgba(255, 255, 255, 0.52); }
+html[lang="hi"] .ts-label { font-family: "Anek KM", var(--sans); font-size: 0.72rem; letter-spacing: 0.02em; text-transform: none; }
+.ts-label:hover .tl-crop, .ts-label:focus-visible .tl-crop { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 761px) { .ts-label { right: max(1rem, calc(50vw - 34rem)); top: 8px; font-size: 0.66rem; } }
+.ts-crops { pointer-events: auto; cursor: pointer; }
+.ts-crops .stalk { pointer-events: none; }
+/* ripe crops lean a little more, heavy with grain */
+.ts-crops.ripe .stalk { animation-name: cropGrow, cropSwayRipe; }
+@keyframes cropSwayRipe { from { transform: scaleY(var(--h)) skewX(-2deg); } to { transform: scaleY(var(--h)) skewX(9deg); } }
+@media (prefers-reduced-motion: reduce) { .ts-cloud, .ts-rain, .ts-stars { animation: none !important; } }
+.ts-label span { width: fit-content; justify-self: end; padding: 0 4px; background: rgba(0, 0, 0, 0.72); border-radius: 2px; }
+.ts-birds { z-index: 2; }
+.topstrip .ts-birds { z-index: 1; } .topstrip .ts-label { z-index: 6; }
