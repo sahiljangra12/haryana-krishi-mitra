@@ -2307,3 +2307,48 @@ html[lang="hi"] .mast-cap { text-transform: none; letter-spacing: 0.02em; font-s
 .mast-slide { transition: opacity 1.1s ease, transform 1.1s ease; }
 .mast-slide.on { animation: kenBurns 5s ease-out forwards; }
 .mast-bars i.on::after { animation: barFill 3.5s linear forwards; }
+
+/* ---------------- the logo's tractor drives in and parks ---------------- */
+/* the tractor in the artwork: x 131-525 and y 0-294 of 640 x 517 (20.5 % - 82 %, 0 - 56.9 %) */
+.km-drive { position: relative; display: block; flex: none; aspect-ratio: 640 / 517; color: var(--soil); isolation: isolate; }
+.km-drive > *, .kd-tr > .km-logo { position: absolute; inset: 0; }
+.km-drive .km-logo { width: 100%; height: 100%; margin: 0; animation: none; }
+.kd-scene { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 20.4% 0, 20.4% 56.9%, 82.1% 56.9%, 82.1% 0, 20.4% 0);
+  animation: kdScene 0.7s ease-out both, logoShine 7s ease-in-out 3.4s infinite !important; }
+.kd-tractor { clip-path: inset(0 17.9% 43.1% 20.4%); animation: logoShine 7s ease-in-out 3.4s infinite !important; }
+.kd-tr { animation: kdDrive 2.6s cubic-bezier(0.22, 0.61, 0.2, 1) 0.35s both; }
+.kd-tr > .kd-tractor { animation: kdBump 0.22s ease-in-out 0.35s 10 alternate, logoShine 7s ease-in-out 3.4s infinite !important; }
+@keyframes kdScene { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes kdDrive { 0% { transform: translateX(105%); } 88% { transform: translateX(-1.2%); } 100% { transform: none; } }
+@keyframes kdBump { to { translate: 0 -0.9%; } }
+/* the ploughed strip: furrows appear behind the tractor as it passes, then the field is left clean */
+.kd-furrow { top: 58.4%; bottom: auto; height: 3.6%; left: 20%; right: -2%;
+  background: repeating-linear-gradient(115deg, currentColor 0 1.2%, transparent 1.2% 3.4%); opacity: 0.55;
+  clip-path: inset(0 0 0 100%); animation: kdPlough 2.6s cubic-bezier(0.22, 0.61, 0.2, 1) 0.35s both, kdFurrowOut 0.9s ease 3.1s both; }
+@keyframes kdPlough { to { clip-path: inset(0 0 0 52%); } }
+@keyframes kdFurrowOut { to { opacity: 0; } }
+/* dust from the back wheels while driving */
+.kd-dust { position: absolute; left: 80%; top: 44%; width: 12%; height: 14%; pointer-events: none; }
+.kd-dust i { position: absolute; left: 0; bottom: 0; width: 40%; aspect-ratio: 1; border-radius: 50%; background: currentColor; opacity: 0; animation: kdPuff 0.9s ease-out 0.4s 3; }
+.kd-dust i:nth-child(2) { animation-delay: 0.7s; left: 25%; } .kd-dust i:nth-child(3) { animation-delay: 1s; left: 45%; width: 30%; }
+@keyframes kdPuff { 0% { opacity: 0.35; transform: scale(0.4); } 100% { opacity: 0; transform: translate(80%, -60%) scale(1.6); } }
+/* where it is used */
+.km-drive.brandlogo { width: 56px; }
+.km-drive.brandlogo .km-logo { -webkit-mask-image: url("../img/logo-240.png"); mask-image: url("../img/logo-240.png"); }
+.km-drive.brandlogo .kd-dust, .km-drive.brandlogo .kd-furrow { display: none; }
+body[data-tab="home"] .top:not(.scrolled) .km-drive.brandlogo { color: #fff; }
+.km-drive.logofull { width: min(60vw, 240px); margin: 0 auto 0.8rem; }
+/* on the Home photographs: a frosted panel behind the logo, so it is always clear over any picture */
+.km-drive.mast-logo { position: absolute; top: calc(var(--top-h, 60px) + 0.9rem); right: 1.1rem; width: clamp(118px, 32vw, 176px); padding: 0; color: #fff; background: none; box-shadow: none; border-radius: 0; }
+.km-drive.mast-logo::before { content: ""; position: absolute; inset: -14% -12% -12%; z-index: -1; border-radius: 4px;
+  background: rgba(10, 14, 10, 0.32); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 18px 40px -18px rgba(0, 0, 0, 0.6); animation: kdScene 0.6s ease-out both; }
+@media (min-width: 761px) { #tab-home .km-drive.mast-logo { right: max(1.4rem, calc(50vw - 34rem)); } }
+@media (prefers-reduced-motion: reduce) { .kd-tr, .kd-tr > .kd-tractor, .kd-scene, .kd-furrow, .kd-dust i { animation: none !important; } .kd-furrow, .kd-dust { display: none; } }
+/* start screen: the driving logo on a frosted panel over the field picture, not on the old white plate */
+.km-drive.logofull, .welcome:has(> .logofull) .km-drive.logofull { background: none; padding: 0; box-shadow: none; border-radius: 0; -webkit-mask: none; mask: none; color: #fff; width: min(52vw, 200px); }
+.km-drive.logofull::before { content: ""; position: absolute; inset: -12% -11% -10%; z-index: -1; border-radius: 4px; background: rgba(10, 14, 10, 0.45);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 18px 40px -18px rgba(0, 0, 0, 0.6); }
+.welcome:has(> .logofull) .km-drive.logofull { margin-top: -64px; margin-bottom: 1.4rem; }
+[data-theme="sun"] .km-drive.logofull { color: #0a0a0a; }
+[data-theme="sun"] .km-drive.logofull::before { background: rgba(255, 255, 255, 0.62); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 18px 40px -18px rgba(0, 0, 0, 0.35); }

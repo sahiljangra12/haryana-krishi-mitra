@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202020000";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202020000";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202020000";
-import * as Voice from "./voice.js?v=20261202020000";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202020000";
-import * as Pheno from "./phenology.js?v=20261202020000";
-import { askIntent, cropInText } from "./ask.js?v=20261202020000";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202020000";
-import * as Land from "./landtype.js?v=20261202020000";
-import * as Farmer from "./farmer.js?v=20261202020000";
-import * as Remote from "./remote.js?v=20261202020000";
-import * as Dir from "./directory.js?v=20261202020000";
-import * as Planner from "./planner.js?v=20261202020000";
-import * as Doctor from "./doctor.js?v=20261202020000";
-import * as Field from "./field.js?v=20261202020000";
-import * as RS from "./rs.js?v=20261202020000";
-import * as src from "./sources.js?v=20261202020000";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202020000";
-import * as card from "./soilcard.js?v=20261202020000";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202020000";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202020000";
-import * as A from "./art.js?v=20261202020000";
-import * as Sown from "./sown.js?v=20261202020000";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202020000";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261202040000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261202040000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261202040000";
+import * as Voice from "./voice.js?v=20261202040000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261202040000";
+import * as Pheno from "./phenology.js?v=20261202040000";
+import { askIntent, cropInText } from "./ask.js?v=20261202040000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261202040000";
+import * as Land from "./landtype.js?v=20261202040000";
+import * as Farmer from "./farmer.js?v=20261202040000";
+import * as Remote from "./remote.js?v=20261202040000";
+import * as Dir from "./directory.js?v=20261202040000";
+import * as Planner from "./planner.js?v=20261202040000";
+import * as Doctor from "./doctor.js?v=20261202040000";
+import * as Field from "./field.js?v=20261202040000";
+import * as RS from "./rs.js?v=20261202040000";
+import * as src from "./sources.js?v=20261202040000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261202040000";
+import * as card from "./soilcard.js?v=20261202040000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261202040000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20261202040000";
+import * as A from "./art.js?v=20261202040000";
+import * as Sown from "./sown.js?v=20261202040000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261202040000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -2470,7 +2470,7 @@ function showWelcome(start = "lang") {
       $("#wNameOk").onclick = ok; $("#wName").onkeydown = (e) => { if (e.key === "Enter") ok(); };
       setTimeout(() => $("#wName")?.focus(), 350);
     } else if (page === "lang") {
-      body.innerHTML = `<div class="welcome">${kmLogo("logofull")}${head(1, T2("Welcome to Krishi Mitra", "कृषि मित्र में स्वागत है"), T2("Four short questions first. Then the app is set up for your farming.", "पहले चार छोटे सवाल। फिर ऐप आपकी खेती के हिसाब से तैयार हो जाएगा।"))}
+      body.innerHTML = `<div class="welcome">${kmLogo("logofull", true)}${head(1, T2("Welcome to Krishi Mitra", "कृषि मित्र में स्वागत है"), T2("Four short questions first. Then the app is set up for your farming.", "पहले चार छोटे सवाल। फिर ऐप आपकी खेती के हिसाब से तैयार हो जाएगा।"))}
         <label class="f wide wname"><span>${T2("Your name (so we can greet you)", "आपका नाम (ताकि हम आपको नाम से बुलाएं)")}</span><input id="wName" type="text" autocomplete="given-name" maxlength="30" value="${esc(profile.name || "")}" placeholder="${T2("For example, Sahil", "जैसे, साहिल")}"></label>
         <div class="lang" role="group" aria-label="${T2("Language", "भाषा")}"><button type="button" data-wl="hi" class="${getLang() === "hi" ? "on" : ""}">हिंदी</button><button type="button" data-wl="en" class="${getLang() === "en" ? "on" : ""}">English</button></div>
         ${READ_ALOUD ? `<button class="btn big" type="button" id="wListen">${ic("volume-2")}${T2("Read the questions aloud to me", "सवाल बोलकर सुनाओ")}</button>
@@ -2793,7 +2793,7 @@ function renderHome() {
   const L = Dir.ledgerTotals(sales, todayISO());
   if (L.overdueCount) rows.push(["ledger", "indian-rupee", "bad", T2("Payments", "भुगतान"), T2(`${L.overdueCount} payment(s) overdue: ${money(L.overdue)}`, `${L.overdueCount} भुगतान की तारीख निकल चुकी: ${money(L.overdue)}`)]);
   const first = profile.farmer_category === "long_term" ? [tile("plan:trees", "trees", T2("Trees and intercrops", "पेड़ और बीच की फसल")), tile("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"))] : profile.farmer_category === "medium_term" ? [tile("plan:orchard", "apple", T2("Plan my orchard", "बाग की योजना"))] : [];
-  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div>${kmLogo("mast-logo")}<div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
+  $("#homeBox").innerHTML = `<section class="mast"><div class="mast-slides" aria-hidden="true">${HERO.map(heroImg).join("")}</div><div class="mast-t"><p class="mast-eyebrow">${T2("Haryana", "हरियाणा")} · ${esc(L_(d))}</p><h2>${T2("Namaste", "नमस्ते")}${profile.name ? `<span class="mast-name">${esc(profile.name)}</span>` : ""}</h2>${profile.name ? "" : `<button type="button" class="mast-askname" data-name>${ic("pencil-line")}${T2("Tell us your name", "अपना नाम बताएं")}</button>`}<p class="mast-sub">${T2("Your field, your crops and your market, in one place.", "आपका खेत, आपकी फसल और आपकी मंडी, एक ही जगह।")}</p>${k ? `<p class="mast-tags"><span>${L_(k)}</span></p>` : ""}<div class="mast-cta"><button type="button" class="btn" data-go="land">${ic("satellite")}${T2("See my field", "मेरा खेत देखें")}</button><button type="button" class="btn line" data-openask>${ic("mic")}${T2("Ask", "पूछें")}</button></div></div>${kmLogo("mast-logo", true)}<div class="mast-foot"><span class="mast-bars" aria-hidden="true">${HERO.map(() => "<i></i>").join("")}</span><small class="mast-cap"></small></div><span class="mast-scroll" aria-hidden="true">${ic("chevron-right")}</span></section>
     <h3 class="sec">${T2("Today", "आज")}</h3><div class="card rowlist">${rows.map(([go, icon, level, title, text]) => `<button type="button" class="rowlink ${level}" ${go.startsWith("field:") ? `data-field="${go.slice(6)}"` : `data-go="${go}"`}><span class="vicon">${go.startsWith("field:") ? pic("satfield") : picFor(go, icon)}</span><span class="rl-t"><small>${title}</small><b>${text}</b></span>${ic("chevron-right")}</button>`).join("")}</div>
     <button type="button" class="homeask" data-openask><span class="bigmic sm">${ic("mic")}</span><span><b>${T2("Tell us your farming problem", "अपनी खेती की समस्या बताओ")}</b><small>${T2("Speak or choose a question", "बोलें या सवाल चुनें")}</small></span></button>
     <h3 class="sec">${T2("My farming", "मेरी खेती")}</h3><div class="tiles t-grow">${first.join("")}${tile("land", "satellite", T2("My field from the satellite", "खेत सैटेलाइट से"))}${tile("crops", "sprout", T2("My sown crops", "मेरी बोई फसलें"))}${tile("advice", "sprout", T2("What to grow", "क्या बोएं"))}${tile("year", "calendar", T2("Year plan and money", "साल की योजना"))}${tile("soilcard", "soil-card", T2("My soil", "मेरी मिट्टी"))}${tile("weather", "cloud-sun", T2("Weather", "मौसम"))}${profile.farmer_category === "seasonal" ? tile("plan", "apple", T2("Orchard and trees", "बाग और पेड़")) : ""}</div>
@@ -3121,7 +3121,15 @@ const GO_PIC = {
 const pic = (name) => `<svg class="pic" aria-hidden="true"><use href="#p-${name}"/></svg>`;
 const picFor = (go, icon) => (GO_PIC[go] ? pic(GO_PIC[go][0]) : ic(icon));
 const picTone = (go) => (GO_PIC[go] ? `pt pt-${GO_PIC[go][1]}` : "");
-function kmLogo(cls = "") { return `<span class="km-logo ${cls}" role="img" aria-label="No Farmers No Food"></span>`; }
+function kmLogo(cls = "", drive = false) {
+  if (!drive) return `<span class="km-logo ${cls}" role="img" aria-label="No Farmers No Food"></span>`;
+  return driveLogo(cls);
+}
+/* the logo's own tractor drives in from the right, ploughing furrows behind it, and parks in its place;
+   the two parts are the same artwork split along the tractor's outline, so at rest the logo is unchanged */
+function driveLogo(cls = "") {
+  return `<span class="km-drive ${cls}" role="img" aria-label="No Farmers No Food"><span class="km-logo kd-scene"></span><span class="kd-furrow" aria-hidden="true"></span><span class="kd-tr" aria-hidden="true"><span class="km-logo kd-tractor"></span><span class="kd-dust"><i></i><i></i><i></i></span></span></span>`;
+}
 const rowLink = (go, icon, title, sub) => `<button type="button" class="rowlink nav" ${goAttrs(go)}><span class="vicon ${picTone(go)}">${picFor(go, icon)}</span><span class="rl-t"><b>${title}</b>${sub ? `<small>${sub}</small>` : ""}</span>${ic("chevron-right")}</button>`;
 function profileHTML() {
   const k = profile.farmer_category ? Farmer.FARMER_TYPES[profile.farmer_category] : null;

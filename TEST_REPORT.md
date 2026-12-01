@@ -315,3 +315,7 @@ Faults found and fixed during the change: capital letters with wide spacing made
 ## Home slideshow: four pictures, 3.5 seconds, 2 December 2026
 
 The first picture was removed at your request; four remain, starting with Sirsa, Haryana. In the browser the slides went 1, 2, 3, 4 and back to 1, changing every 3.5 seconds, with four progress lines. Unit tests, farmer journeys and the whole-app check pass.
+
+## Driving logo, 2 December 2026
+
+Frames captured at 0.6, 1.1, 1.7, 2.4 and 3.6 seconds on Home: the tractor enters from the right, furrows appear behind it, and it parks in place; the finished logo matches the artwork. The first start screen was checked in dark and light: the old white plate made the white logo invisible there; it now sits on a dark frosted panel (black logo on a white frosted panel in light). Unit tests, farmer journeys, sown crops and the whole-app check pass; the whole-app check skips the moving logo, which starts outside the picture on purpose.
