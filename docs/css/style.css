@@ -1742,3 +1742,16 @@ details summary { -webkit-tap-highlight-color: transparent; }
 ::-webkit-scrollbar { width: 0; height: 0; }
 @media (prefers-reduced-motion: reduce) { .panel.active, .sheet:not(.hidden), .sheet:not(.hidden) .sheet-card, .toast { animation: none !important; } }
 @media (max-width: 760px) { .stage { height: calc(100vh - var(--top-h) - var(--nav-h) - 22px - var(--safe-b)); height: calc(100dvh - var(--top-h) - var(--nav-h) - 22px - var(--safe-b)); } }
+/* crop calendar: all twelve months fit on a phone, sowing in blue so it differs from growing */
+.calendar { min-width: 0; grid-template-columns: minmax(52px, 84px) repeat(12, minmax(0, 1fr)); gap: 2px; font-size: 0.78rem; }
+.calendar .h { font-size: 0.7rem; }
+.calendar .c { height: 20px; border-radius: 4px; }
+.calendar .c.sow { background: var(--canal); }
+.calendar .c.grow { background: var(--green); opacity: 0.85; }
+.card:has(> .kvkpic) { overflow: hidden; }
+.card > .kvkpic { margin-left: -1.1rem; margin-right: -1.1rem; }
+@supports not selector(:has(a)) { .kvkpic { margin-left: 0; margin-right: 0; border-radius: 12px; } }
+/* illustrated strips inside cards run edge to edge, whatever the card's padding */
+.card { --cpx: 1.2rem; }
+@media (max-width: 560px) { .card { --cpx: 0.95rem; } }
+.card > .kvkpic, .card.hero-card > .hc-pic, .card.hero-card .hc-pic { margin-left: calc(-1 * var(--cpx)); margin-right: calc(-1 * var(--cpx)); }

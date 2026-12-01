@@ -249,3 +249,29 @@ Server: a Supabase project on the free tier. The website holds only its public a
 ## Automated tests
 `npm test` runs 58 unit tests (the newer ones cover the forum and board input rules, the query strings, and a guard that no secret key is ever in `config.js`; the older ones cover the KVK list and nearest-centre rule, directory completeness, payment status and ledger totals, year-plan arithmetic, stored plan, yellow-leaf reading, start-screen completeness, land check on live readings, fruit order, poplar fit, crops under poplar, land-sharing cautions, stored profile, Haryana outline and border rule, change classes, picture frame, radar comparison, spoken PIN codes, speech chunking, season logic, crop reading on real and synthetic curves, crop ranking, rotation, sowing calendar, question understanding in Hindi and English. `npm run check` runs a syntax check and blocks the regex feature that broke older iPhones. Both run on every push in GitHub Actions and passed on commit `4d9a98e`.
 
+
+## Whole-app check, 1 December 2026
+
+Every page (26) was opened in a phone-sized browser (390 and 360 px wide) and at desktop width (1280 px), in Hindi and English, in light and dark mode, with these checks on each: script errors, missing icons, empty titles, the words undefined/NaN/null in the text, sideways overflow, buttons without a label, and tap targets under 30 px. Then 23 farmer journeys were run end to end.
+
+| Check | Result |
+|---|---|
+| Script errors on any page, any language, theme or width | None |
+| Missing icons, broken links between pages, empty titles | None |
+| Onboarding: four questions, profile saved, app opens | Pass |
+| Ask sheet: opens, answers, closes with the phone's back button | Pass |
+| Back stack: Home, Knowledge, Methods, method sheet, back, back | Pass |
+| Methods: search, category filter, step-by-step guide, mark learned | Pass |
+| Sales ledger: add a sale, stored on the phone, overdue shown on Home | Pass |
+| Year plan: add a crop with its cost | Pass |
+| Soil card: sample card gives a fertiliser plan | Pass |
+| Sell my crop: offer text prepared | Pass |
+| Language switch, dark mode, voice button hidden | Pass |
+
+Faults found and fixed in this check:
+- **Crop calendar cut off on phones.** Only January to July showed, so the October and November sowing of rabi crops was hidden. All twelve months now fit on a 360 px screen, and sowing is shown in blue so it no longer looks like growing.
+- **Technical error text shown to farmers.** With no internet the weather page read "लोड नहीं हो सका: Failed to fetch". Place search, the soil map line, the forecast and the soil card scanner now say in plain words what happened and what to do; the technical message goes to the browser console only.
+- **Picture strip wider than its card** on the KVK page and the problem page. It now runs edge to edge inside the card.
+- **Start screens could be dragged down** and snapped back, though they cannot be closed. Drag-to-close now applies only to sheets that can close.
+
+Not testable here: the live map tiles, satellite readings, mandi prices and weather (the test machine has no access to those services), and real-phone touch feel.

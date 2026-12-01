@@ -1,26 +1,26 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201124500";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201124500";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201124500";
-import * as Voice from "./voice.js?v=20261201124500";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201124500";
-import * as Pheno from "./phenology.js?v=20261201124500";
-import { askIntent, cropInText } from "./ask.js?v=20261201124500";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201124500";
-import * as Land from "./landtype.js?v=20261201124500";
-import * as Farmer from "./farmer.js?v=20261201124500";
-import * as Remote from "./remote.js?v=20261201124500";
-import * as Dir from "./directory.js?v=20261201124500";
-import * as Planner from "./planner.js?v=20261201124500";
-import * as Doctor from "./doctor.js?v=20261201124500";
-import * as Field from "./field.js?v=20261201124500";
-import * as RS from "./rs.js?v=20261201124500";
-import * as src from "./sources.js?v=20261201124500";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201124500";
-import * as card from "./soilcard.js?v=20261201124500";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201124500";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201124500";
-import * as A from "./art.js?v=20261201124500";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201124500";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201131500";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201131500";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201131500";
+import * as Voice from "./voice.js?v=20261201131500";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201131500";
+import * as Pheno from "./phenology.js?v=20261201131500";
+import { askIntent, cropInText } from "./ask.js?v=20261201131500";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201131500";
+import * as Land from "./landtype.js?v=20261201131500";
+import * as Farmer from "./farmer.js?v=20261201131500";
+import * as Remote from "./remote.js?v=20261201131500";
+import * as Dir from "./directory.js?v=20261201131500";
+import * as Planner from "./planner.js?v=20261201131500";
+import * as Doctor from "./doctor.js?v=20261201131500";
+import * as Field from "./field.js?v=20261201131500";
+import * as RS from "./rs.js?v=20261201131500";
+import * as src from "./sources.js?v=20261201131500";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201131500";
+import * as card from "./soilcard.js?v=20261201131500";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201131500";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201131500";
+import * as A from "./art.js?v=20261201131500";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201131500";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -38,6 +38,8 @@ function chartTheme() {
   Chart.defaults.font.family = "Hind, system-ui, sans-serif";
 }
 const C = () => ({ green: css("--green"), canal: css("--canal"), risk: css("--risk"), mustard: css("--mustard"), soil2: css("--soil-2") });
+// errors are explained in plain words; the technical message stays in the browser console
+const plainErr = (e) => { try { console.warn(e); } catch {} return !navigator.onLine || /fetch|network|timeout|abort|load|connect/i.test(String(e?.message || e)) ? T2("No internet, or the service did not answer. Check the connection and try again.", "इंटरनेट नहीं चल रहा, या सेवा ने जवाब नहीं दिया। नेटवर्क देखकर फिर कोशिश करें।") : T2("Something went wrong. Please try again.", "कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।"); };
 const ic = (name, cls = "") => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 // circular match meter for crop cards
 const meter = (score) => {
@@ -370,7 +372,7 @@ async function runSearch(q) {
     if (!r.length) { box.innerHTML = `<p class="note">${t("notFound")}</p>`; return; }
     if (r.length === 1 || r[0].kind === "exact") return goTo(r[0]);
     showResults(r, r.note === "notExact" ? t("notExact", { what: esc(r.missing), where: esc(r.anchorLabel) }) : r.note === "approx" ? t("approx") : "");
-  } catch (err) { box.innerHTML = `<p class="note">${t("error")}: ${esc(err.message)}</p>`; }
+  } catch (err) { box.innerHTML = `<p class="note">${esc(plainErr(err))}</p>`; }
 }
 $("#searchForm").onsubmit = (e) => { e.preventDefault(); runSearch($("#q").value); };
 let sugTimer = null, sugSeq = 0;
@@ -700,7 +702,7 @@ async function analyse(opts = {}) {
   src.radarSeries(feature).then((rows) => { if (mine() && rows.length) { r.radar = src.radarReading(rows); refreshReport(); } }).catch(() => {});
   src.elevation(feature).then((e) => { if (mine() && e) { r.elev = e; refreshReport(); } }).catch(() => {});
   if (s2) src.neighbourhoodNdvi(s2.item, lat, lon, 1000).then((v) => { if (mine() && v != null) { r.neighbour = v; refreshReport(); } }).catch(() => {});
-  if (r.soilPending) soilP.then((s) => { if (mine()) { r.soil = s; r.soilPending = false; refreshReport(); } }).catch((e) => { if (mine()) { r.soilPending = false; r.soilError = e?.message || String(e); refreshReport(); } });
+  if (r.soilPending) soilP.then((s) => { if (mine()) { r.soil = s; r.soilPending = false; refreshReport(); } }).catch((e) => { if (mine()) { r.soilPending = false; r.soilError = plainErr(e); refreshReport(); } });
   climP.then((cl) => { if (mine()) { r.climate = cl; refreshReport(); } }).catch(() => {});
   // A second satellite: if Landsat 8/9 had a clear view after the newest clear Sentinel-2 view, use its reading too
   const lastClear = [...series].reverse().find((x) => x.cloud <= 0.05);
@@ -1321,7 +1323,7 @@ function renderReport() {
         <div><div class="l">${t("nitrogen")}</div><b>${s.nitrogen != null ? s.nitrogen.toFixed(2) + " g/kg" : "-"}</b></div>
         ${r.wet ? `<div><div class="l">${T2("Root-zone wetness (NASA)", "जड़ क्षेत्र की नमी (NASA)")}</div><b>${Math.round(r.wet.root * 100)}%</b></div>` : ""}
         ${r.elev ? `<div><div class="l">${T2("Height above sea level (30 m model)", "समुद्र तल से ऊँचाई (30 m मॉडल)")}</div><b>${Math.round(r.elev.mean)} m${r.elev.max - r.elev.min >= 1 ? ` (${T2("slope across field", "खेत में ढलान")} ${(r.elev.max - r.elev.min).toFixed(1)} m)` : ""}</b></div>` : ""}
-      </div><p class="hint">${T2("What kind of numbers these are: texture, pH, carbon and nitrogen are estimates from a 250 m soil map, not a test of your field. Wetness is a regional estimate (about 50 km). Only your Soil Health Card is a laboratory result.", "ये आँकड़े कैसे हैं: बनावट, pH, कार्बन और नाइट्रोजन 250 मीटर के मिट्टी-नक्शे का अंदाज़ा हैं, आपके खेत की जांच नहीं। नमी पूरे इलाके (लगभग 50 कि.मी.) का अंदाज़ा है। सिर्फ़ आपका मृदा स्वास्थ्य कार्ड ही लैब की जांच है।")}</p><p class="hint">${t("soilTip")}</p>` : `<p class="hint">${t("error")}: ${esc(r.soilError || "")}</p>`}
+      </div><p class="hint">${T2("What kind of numbers these are: texture, pH, carbon and nitrogen are estimates from a 250 m soil map, not a test of your field. Wetness is a regional estimate (about 50 km). Only your Soil Health Card is a laboratory result.", "ये आँकड़े कैसे हैं: बनावट, pH, कार्बन और नाइट्रोजन 250 मीटर के मिट्टी-नक्शे का अंदाज़ा हैं, आपके खेत की जांच नहीं। नमी पूरे इलाके (लगभग 50 कि.मी.) का अंदाज़ा है। सिर्फ़ आपका मृदा स्वास्थ्य कार्ड ही लैब की जांच है।")}</p><p class="hint">${t("soilTip")}</p>` : `<p class="hint">${esc(r.soilError || plainErr(""))}</p>`}
       ${r.climate ? `<h3>${t("climate")}</h3><div class="chartbox"><canvas id="climChart"></canvas></div>` : ""}
     </details>
     <button class="btn line noprint" id="toMap" type="button">${ic("arrow-up")}${T2("Back to the map", "नक्शे पर वापस")}</button>`;
@@ -1632,7 +1634,7 @@ function renderCalendar(rows) {
   $("#calendar").innerHTML = html + `</div>`;
   $("#calendar").insertAdjacentHTML("afterend", "");
   const legend = $("#calLegend") || Object.assign(document.createElement("div"), { id: "calLegend", className: "legendrow" });
-  legend.innerHTML = `<span><i style="background:var(--mustard)"></i>${lang === "hi" ? "बुवाई" : "Sowing"}</span><span><i style="background:var(--green)"></i>${lang === "hi" ? "बढ़वार" : "Growing"}</span><span><i style="background:#c98a4b"></i>${lang === "hi" ? "कटाई" : "Harvest"}</span>`;
+  legend.innerHTML = `<span><i style="background:var(--canal)"></i>${lang === "hi" ? "बुवाई" : "Sowing"}</span><span><i style="background:var(--green)"></i>${lang === "hi" ? "बढ़वार" : "Growing"}</span><span><i style="background:#c98a4b"></i>${lang === "hi" ? "कटाई" : "Harvest"}</span>`;
   $("#calendar").after(legend);
 }
 $("#water").onchange = () => $("#tab-advice").classList.contains("active") && renderAdvice();
@@ -1748,7 +1750,7 @@ $("#cardFile").onchange = async (e) => {
     $(".bar", pr).style.width = "100%";
     renderCard();
   } catch (err) {
-    $(".ptext", pr).textContent = t("error") + ": " + err.message;
+    $(".ptext", pr).textContent = /fetch|network/i.test(String(err?.message)) ? plainErr(err) : T2("This file could not be read. Try a clearer photo, or type the values yourself.", "यह फ़ाइल पढ़ी नहीं जा सकी। साफ़ फोटो लें, या मान खुद भरें।"); try { console.warn(err); } catch {}
   }
   e.target.value = "";
 };
@@ -1912,7 +1914,7 @@ async function renderWeather() {
   $("#weatherWhere").textContent = `${f.label} (${f.lat.toFixed(3)}, ${f.lon.toFixed(3)}), Open-Meteo`;
   if (!state.forecast) {
     $("#forecast").textContent = lang === "hi" ? "पूर्वानुमान लोड हो रहा है" : "Loading forecast";
-    try { state.forecast = await src.forecast(f.lat, f.lon); } catch (e) { $("#forecast").textContent = t("error") + ": " + e.message; return; }
+    try { state.forecast = await src.forecast(f.lat, f.lon); } catch (e) { $("#forecast").textContent = plainErr(e); return; }
   }
   const fc = state.forecast;
   const al = weatherAlerts(fc, lang);
@@ -2927,7 +2929,7 @@ window.__km = { state, map, get profile() { return profile; } }; // handy for de
   let card = null, y0 = 0, dy = 0;
   document.addEventListener("touchstart", (e) => {
     const c = e.target.closest(".sheet:not(.hidden) .sheet-card");
-    if (!c || c.scrollTop > 0 || e.target.closest("input, textarea, select, .stepper, .leaflet-container")) return;
+    if (!c || c.scrollTop > 0 || e.target.closest("input, textarea, select, .stepper, .leaflet-container") || c.closest(".sheet.gate") || (c.closest("#welcome") && !$("#wClose"))) return;
     card = c; y0 = e.touches[0].clientY; dy = 0; card.style.transition = "none";
   }, { passive: true });
   document.addEventListener("touchmove", (e) => {
