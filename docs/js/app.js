@@ -1173,7 +1173,7 @@ function renderMore() {
     row("exp", "users", T2("Farmer experience forum", "किसान अनुभव मंच"), T2("Read what other farmers tried, and write your own", "दूसरे किसानों के अनुभव पढ़ें और अपना लिखें")) +
     row("share", "handshake", T2("Land on share", "ज़मीन बटाई पर"), T2("Get ready to give or take land for farming", "ज़मीन देने या लेने की बातचीत की तैयारी")) + `</div><div class="card rowlist">` +
     row("soilcard", "flask-conical", T2("Soil Health Card scanner", "मृदा स्वास्थ्य कार्ड स्कैनर"), T2("Take a photo of your card and get a fertiliser plan", "कार्ड की फोटो लें और खाद की योजना पाएं")) +
-    row("techniques", "book-open-text", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2("Seventeen methods explained, with videos", "17 तरीके, वीडियो के साथ")) +
+    row("techniques", "book-open-text", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2(`${TECHNIQUES.length} methods explained, with videos`, `${TECHNIQUES.length} तरीके, वीडियो के साथ`)) +
     row("about", "info", T2("About this app and its data", "इस ऐप और इसके आँकड़ों के बारे में"), T2("Where every number comes from", "हर आँकड़ा कहाँ से आता है")) + `</div>`;
   $("#moreType").onclick = () => showWelcome("type");
 }
@@ -1767,11 +1767,11 @@ $("#cardFile").onchange = async (e) => {
 
 /* ---------------- techniques ---------------- */
 $("#techSearch").oninput = renderTechniques;
-const TECH_TONE = { water: "water", soil: "soil", residue: "residue", pest: "pest", income: "income" };
+const TECH_TONE = { water: "water", soil: "soil", residue: "residue", pest: "pest", income: "income", organic: "organic", energy: "energy", animals: "animals", harvest: "harvest", climate: "climate", trees: "trees" };
 let techLearned = (() => { try { const v = JSON.parse(localStorage.getItem("km-tech-learned") || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })();
 const saveLearned = () => { try { localStorage.setItem("km-tech-learned", JSON.stringify(techLearned)); } catch {} };
 // the support amount in a method's subsidy line, e.g. "₹4,500 per acre", shown as a badge on the card
-const supportAmount = (tq) => { const m = tq.subsidy && L_(tq.subsidy).match(/₹\s?[\d,]+(?:\s?(?:per acre|प्रति एकड़))?/); return m ? m[0].replace("per acre", T2("/ acre", "/ एकड़")).replace("प्रति एकड़", "/ एकड़") : ""; };
+const supportAmount = (tq) => { if (!tq.subsidy) return ""; const txt = L_(tq.subsidy), m = txt.match(/₹\s?[\d,]+(?:\s?(?:per acre|प्रति एकड़))?/); if (m) return m[0].replace("per acre", T2("/ acre", "/ एकड़")).replace("प्रति एकड़", "/ एकड़"); const p = txt.match(/(\d{2})\s?%/); return p ? T2(`${p[1]}% subsidy`, `${p[1]}% अनुदान`) : ""; };
 const techPic = (tq) => { const p = PHOTOS[TECH_PHOTO[tq.id]]; return `${A.art(TECH_TONE[tq.cat], A.TECH_ICON[tq.id] || CATEGORIES[tq.cat].icon)}${p ? `<span class="tc-photo" style="background-image:url('${p.src}')" role="img" aria-label="${esc(p.title)}"></span>` : ""}`; };
 const ring = (done, total) => { const r = 22, c = 2 * Math.PI * r, f = total ? done / total : 0; return `<svg class="pring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(f * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle">${done}</text></svg>`; };
 let techRel = new Set();
@@ -1792,6 +1792,10 @@ function renderTechniques() {
   let list = TECHNIQUES.filter((tq) => (state.techCat === "" || (state.techCat === "star" ? rel.has(tq.id) : tq.cat === state.techCat)));
   if (q) list = list.filter((tq) => [tq.en, tq.hi, tq.what.en, tq.what.hi, ...tq.crops].join(" ").toLowerCase().includes(q));
   list.sort((a, b) => (rel.has(b.id) ? 1 : 0) - (rel.has(a.id) ? 1 : 0));
+  // with no filter and no search, a grid of topics comes first so every kind of method is one tap away
+  if (!$("#techTopics")) { const d = document.createElement("div"); d.id = "techTopics"; $("#techList").before(d); }
+  $("#techTopics").innerHTML = state.techCat === "" && !q ? `<h3 class="sec">${T2("Browse by topic", "विषय के हिसाब से देखें")}</h3><div class="topicgrid">${Object.entries(CATEGORIES).map(([k, v]) => { const n = TECHNIQUES.filter((x) => x.cat === k).length; return `<button type="button" class="topic tone-${TECH_TONE[k]}" data-topic="${k}"><span class="tp-ic">${ic(v.icon)}</span><span><b>${L_(v)}</b><small>${T2(`${n} methods`, `${n} तरीके`)}</small></span></button>`; }).join("")}</div><h3 class="sec">${T2("All methods", "सभी तरीके")}</h3>` : "";
+  $$("#techTopics [data-topic]").forEach((b) => (b.onclick = () => { state.techCat = b.dataset.topic; renderTechniques(); window.scrollTo({ top: 0, behavior: "smooth" }); }));
   $("#techList").classList.add("tgrid");
   $("#techList").innerHTML = list.map((tq) => {
     const cat = CATEGORIES[tq.cat], amt = supportAmount(tq), learned = techLearned.includes(tq.id);
@@ -2480,7 +2484,7 @@ function renderKnow() {
   setTitle("know", "Knowledge centre", "कृषि ज्ञान केंद्र");
   $("#knowBox").innerHTML = `<div class="hubban">${A.art("learn", "graduation-cap", "banner")}<div><b>${T2("Learn, ask, grow", "सीखें, पूछें, आगे बढ़ें")}</b><span>${T2("Methods, schemes and people who can help", "तरीके, योजनाएं और मदद करने वाले लोग")}</span></div></div><p class="hint">${T2("Where to learn and who to ask. Every office and scheme here comes from an official page.", "कहाँ से सीखें और किससे पूछें। यहाँ का हर दफ़्तर और हर योजना किसी आधिकारिक पन्ने से ली गई है।")}</p>
     <div class="card rowlist">${rowLink("solve", "search", T2("Find the right help for my problem", "मेरी समस्या के लिए सही मदद खोजें"), T2("Choose the problem, see where to go", "समस्या चुनें, देखें कहाँ जाना है"))}${rowLink("kvk", "phone", T2("KVK, helpline and offices", "KVK, हेल्पलाइन और दफ़्तर"), T2("Your district's Krishi Vigyan Kendra and the Kisan Call Centre", "आपके जिले का कृषि विज्ञान केंद्र और किसान कॉल सेंटर"))}${rowLink("schemes", "landmark", T2("Government schemes", "सरकारी योजनाएं"), T2("What you get, who can apply, where to apply", "क्या मिलता है, कौन ले सकता है, कहाँ आवेदन करें"))}${rowLink("inst", "graduation-cap", T2("Universities and research institutes", "विश्वविद्यालय और अनुसंधान संस्थान"), T2("Who works on which problem", "कौन किस समस्या पर काम करता है"))}</div>
-    <div class="card rowlist">${rowLink("techniques", "play", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2("Seventeen methods explained", "17 तरीके समझाए गए"))}${rowLink("plan", "apple", T2("Orchard and tree planning", "बाग और पेड़ की योजना"), "")}${rowLink("exp", "users", T2("Farmer experience forum", "किसान अनुभव मंच"), T2("Read what other farmers tried, and write your own", "दूसरे किसानों के अनुभव पढ़ें और अपना लिखें"))}</div>${kccCard()}`;
+    <div class="card rowlist">${rowLink("techniques", "play", T2("Farming methods and videos", "खेती के तरीके और वीडियो"), T2(`${TECHNIQUES.length} methods explained`, `${TECHNIQUES.length} तरीके समझाए गए`))}${rowLink("plan", "apple", T2("Orchard and tree planning", "बाग और पेड़ की योजना"), "")}${rowLink("exp", "users", T2("Farmer experience forum", "किसान अनुभव मंच"), T2("Read what other farmers tried, and write your own", "दूसरे किसानों के अनुभव पढ़ें और अपना लिखें"))}</div>${kccCard()}`;
 }
 function renderKvk() {
   setTitle("kvk", "KVK and helpline", "KVK और हेल्पलाइन");

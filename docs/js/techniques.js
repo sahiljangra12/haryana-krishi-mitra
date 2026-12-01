@@ -3,6 +3,8 @@
 // Video links are YouTube searches in Hindi — they always work and show the latest videos
 // from CCS HAU, KVKs, ICAR, DD Kisan and farmer channels.
 
+import { MORE_CATEGORIES, MORE_TECHNIQUES } from "./techniques_more.js?v=20261201141500";
+
 const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
 export const CATEGORIES = {
@@ -11,6 +13,7 @@ export const CATEGORIES = {
   residue: { en: "No stubble burning", hi: "पराली प्रबंधन", icon: "flame" },
   pest: { en: "Pest & disease", hi: "कीट व रोग", icon: "bug" },
   income: { en: "More income", hi: "ज़्यादा आमदनी", icon: "coins" },
+  ...MORE_CATEGORIES,
 };
 
 export const TECHNIQUES = [
@@ -160,6 +163,8 @@ export const TECHNIQUES = [
   },
 ];
 
+TECHNIQUES.push(...MORE_TECHNIQUES);
+
 // Which techniques matter most for this farmer, given what the app already knows
 export function relevantTechniques(ctx) {
   const ids = new Set();
@@ -169,7 +174,10 @@ export function relevantTechniques(ctx) {
   if ((ctx.soil?.phh2o ?? 0) > 8.5) ids.add("gypsum");
   if (ctx.soil?.soc != null && ctx.soil.soc / 10 < 0.5) ids.add("greenmanure");
   if (ctx.uneven) ids.add("laser");
-  if (!ctx.cardDone) ids.add("shc");
+  if (!ctx.cardDone) ["shc", "soilsample"].forEach((i) => ids.add(i));
+  if (ctx.district?.gw === "stressed") ["criticalirr", "farmpond", "solarpump"].forEach((i) => ids.add(i));
+  if ((ctx.soil?.phh2o ?? 0) > 8.5) ids.add("fish");
+  if (ctx.soil?.soc != null && ctx.soil.soc / 10 < 0.5) ["vermicompost", "compost"].forEach((i) => ids.add(i));
   (ctx.topCrops || []).forEach((c) => TECHNIQUES.filter((t) => t.crops.includes(c)).slice(0, 2).forEach((t) => ids.add(t.id)));
   return ids;
 }

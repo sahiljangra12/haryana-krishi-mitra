@@ -275,3 +275,9 @@ Faults found and fixed in this check:
 - **Start screens could be dragged down** and snapped back, though they cannot be closed. Drag-to-close now applies only to sheets that can close.
 
 Not testable here: the live map tiles, satellite readings, mandi prices and weather (the test machine has no access to those services), and real-phone touch feel.
+
+## Methods library expanded, 1 December 2026
+
+The methods library grew from 17 to 49 methods in 11 topics (`docs/js/techniques_more.js`): natural farming, vermicompost, compost, biofertilisers, Trichoderma, irrigation at critical stages, farm ponds, mulching, intercropping, pulses in the rotation, soil sampling, straw baling, bio-decomposer, solar pumps, custom hiring, safe spraying, integrated farming, year-round fodder, dairy care, beekeeping, fish on salty land, mushrooms, harvest timing, home storage, grading, value addition, weather advisories, heat and frost protection, agroforestry, polyhouses, nutrition gardens and the Kisan Credit Card.
+
+Checked: every method has matching Hindi and English text, benefit and step lists of equal length, a valid category, and only crop ids that exist in `crops.js`; no ids repeat. Support amounts are given only for natural/organic farming, solar pumps, crop residue machines and custom hiring centres, and beekeeping, with their sources in `MORE_SOURCES`. No pesticide is named and no dose is given. The whole-app check (26 pages, both languages, both themes, phone and desktop) and the 23 farmer journeys pass.

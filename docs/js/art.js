@@ -13,6 +13,12 @@ export const TONES = {
   learn: ["#17493c", "#2f7a63", "#9bd1bd"],
   market: ["#244f78", "#3f78a8", "#a9cbe9"],
   help: ["#123f2b", "#1f6a45", "#8fd3a9"],
+  organic: ["#2f5d3a", "#4e8a5a", "#a8d4a0"],
+  energy: ["#1f4f6b", "#3a7a9c", "#9fcbe0"],
+  animals: ["#5e4330", "#8a6a4d", "#dcc2a4"],
+  harvest: ["#55473c", "#7f6a58", "#d3bfac"],
+  climate: ["#2b4f7a", "#4f79a8", "#b0cdea"],
+  trees: ["#1f4d34", "#3d7a52", "#9fcfab"],
 };
 
 // one icon per farming method (ids as in techniques.js)
@@ -20,6 +26,11 @@ export const TECH_ICON = {
   dsr: "seed-drill", mpmv: "rotate-crop", laser: "level", happyseeder: "seeder", zerotill: "zero-till",
   drip: "drip", awd: "pipe-level", beds: "beds", ipm: "bug-shield", seedtreat: "seed-shield", shc: "soil-card",
   greenmanure: "leaf-down", gypsum: "bag", summermoong: "pod", lcc: "leaf-chart", fpo: "users", insurance: "umbrella",
+  naturalfarm: "leaf", vermicompost: "worm", compost: "layers", biofert: "seed", trichoderma: "seed-shield", criticalirr: "droplet",
+  farmpond: "pond", mulch: "layers", intercrop: "intercrop", pulserotation: "pod", soilsample: "flask-conical", baling: "package",
+  decomposer: "leaf-down", solarpump: "solar", chc: "tractor", sprayersafety: "shield-check", ifs: "rotate-crop", fodder: "sprout",
+  dairy: "cow", beekeeping: "bee", fish: "fish", mushroom: "mushroom", harvestright: "wheat", storage: "silo", grading: "package",
+  valueadd: "jar", agromet: "cloud-sun", heatfrost: "thermometer", agroforestry: "trees", polyhouse: "greenhouse", kitchengarden: "sprout", kcc: "card",
 };
 export const SCHEME_ICON = { pmkisan: "wallet", pmfby: "umbrella", shc: "soil-card", mfmb: "file-text", mpmv: "rotate-crop", micro: "drip", orchard: "apple", bhavantar: "scale" };
 export const INST_ICON = { hau: "graduation-cap", mhu: "apple", iiwbr: "wheat", cssri: "waves", ndri: "milk", bawal: "sun" };
