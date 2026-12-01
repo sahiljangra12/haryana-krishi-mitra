@@ -1,26 +1,26 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201131500";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201131500";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201131500";
-import * as Voice from "./voice.js?v=20261201131500";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201131500";
-import * as Pheno from "./phenology.js?v=20261201131500";
-import { askIntent, cropInText } from "./ask.js?v=20261201131500";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201131500";
-import * as Land from "./landtype.js?v=20261201131500";
-import * as Farmer from "./farmer.js?v=20261201131500";
-import * as Remote from "./remote.js?v=20261201131500";
-import * as Dir from "./directory.js?v=20261201131500";
-import * as Planner from "./planner.js?v=20261201131500";
-import * as Doctor from "./doctor.js?v=20261201131500";
-import * as Field from "./field.js?v=20261201131500";
-import * as RS from "./rs.js?v=20261201131500";
-import * as src from "./sources.js?v=20261201131500";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201131500";
-import * as card from "./soilcard.js?v=20261201131500";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201131500";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201131500";
-import * as A from "./art.js?v=20261201131500";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201131500";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201134500";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201134500";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201134500";
+import * as Voice from "./voice.js?v=20261201134500";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201134500";
+import * as Pheno from "./phenology.js?v=20261201134500";
+import { askIntent, cropInText } from "./ask.js?v=20261201134500";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201134500";
+import * as Land from "./landtype.js?v=20261201134500";
+import * as Farmer from "./farmer.js?v=20261201134500";
+import * as Remote from "./remote.js?v=20261201134500";
+import * as Dir from "./directory.js?v=20261201134500";
+import * as Planner from "./planner.js?v=20261201134500";
+import * as Doctor from "./doctor.js?v=20261201134500";
+import * as Field from "./field.js?v=20261201134500";
+import * as RS from "./rs.js?v=20261201134500";
+import * as src from "./sources.js?v=20261201134500";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201134500";
+import * as card from "./soilcard.js?v=20261201134500";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201134500";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201134500";
+import * as A from "./art.js?v=20261201134500";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201134500";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -120,6 +120,7 @@ function showTab(name, push = true) {
   if (name === "year") renderYear();
   if (name === "exp") renderExp();
   if (PAGE_RENDER[name]) PAGE_RENDER[name]();
+  document.body.dataset.tab = name;
   const th = $(`#tab-${name} .tabhead`);
   if (th && A.PAGE_ICON[name] && !th.querySelector(".th-ic")) { const h2 = th.querySelector("h2"); if (h2) h2.insertAdjacentHTML("beforebegin", `<span class="th-ic">${ic(A.PAGE_ICON[name])}</span>`); }
   state.tab = name;
@@ -1093,7 +1094,14 @@ function diaryHTML(f) {
   </details>`;
 }
 /* ---------------- My farm: every saved field with its last result and its diary ---------------- */
-function renderFarm() {
+function renderFarm() { renderFarm0(); appendLook($("#farmBox")); }
+// light or dark screen, on the My farm page (the top bar keeps only what is used every day)
+function appendLook(box) {
+  const night = document.documentElement.dataset.theme === "night";
+  box.insertAdjacentHTML("beforeend", `<h3 class="sec">${T2("Screen", "स्क्रीन")}</h3><div class="card lookcard"><div class="seg" role="group" aria-label="${T2("Screen", "स्क्रीन")}"><button type="button" data-look="sun" class="${night ? "" : "on"}">${ic("sun")}${T2("Light", "दिन")}</button><button type="button" data-look="night" class="${night ? "on" : ""}">${ic("moon")}${T2("Dark", "रात")}</button></div></div>`);
+  $$("[data-look]", box).forEach((b) => (b.onclick = () => { if ((document.documentElement.dataset.theme === "night") !== (b.dataset.look === "night")) $("#themeBtn").click(); renderFarm(); }));
+}
+function renderFarm0() {
   const box = $("#farmBox");
   if (!state.fields.length) {
     box.innerHTML = profileHTML() + `<div class="card empty"><p>${T2("No field is saved yet. Choose your field on the map and it will be kept here.", "अभी कोई खेत सेव नहीं है। नक्शे पर अपना खेत चुनें, वह यहाँ रख लिया जाएगा।")}</p><button class="btn big" type="button" data-go="land">${ic("map-pin")}${T2("Choose my field", "अपना खेत चुनें")}</button></div>`;
@@ -1524,8 +1532,8 @@ async function renderAdvice() {
   const maxPart = { prof: 40, soilFit: 20, w: 25, zone: 10, risk: 5 };
   const partNames = { prof: "partProfit", soilFit: "partSoil", w: "partWater", zone: "partZone", risk: "partRisk" };
   const lvl = (v) => (v < 0.15 ? ["low", t("low_")] : v < 0.3 ? ["medium", t("med_")] : ["high", t("high_")]);
-  const SHOW = 5;
-  $("#advice").innerHTML = `<div class="section-head"><h2>${t("topPicks")}: ${L_(SEASONS[state.season])}</h2></div>
+  const SHOW = 3;
+  $("#adviceList").innerHTML = `<div class="section-head"><h2>${t("topPicks")}: ${L_(SEASONS[state.season])}</h2></div>
     <p class="assume">${ic("info")}<span>${T2("How these figures are made: yield and cost are usual ranges for Haryana (compiled from CCS HAU and CACP reports), price is the MSP or the mandi price, and weather risk comes from the last 5 years here. Your field can turn out differently. No profit is guaranteed.", "ये आँकड़े कैसे बने: उपज और लागत हरियाणा के सामान्य दायरे हैं (CCS HAU और CACP की रिपोर्टों से संकलित), भाव MSP या मंडी भाव है, और मौसम का जोखिम यहाँ के पिछले 5 साल से निकाला है। आपके खेत में नतीजा अलग हो सकता है। मुनाफ़े की कोई गारंटी नहीं है।")}</span></p>` + recs.map((x, i) => {
     const c = x.crop, b = x.budget, sc = x.sc;
     const liveTxt = x.live ? `${rupee(x.live.modal)}, ${x.live.scope === "district" ? L_(state.district) : "Haryana"}, ${x.live.date}` : (lang === "hi" ? "आज का भाव उपलब्ध नहीं" : "No live price today");
@@ -1549,6 +1557,7 @@ async function renderAdvice() {
           <div>${t("good")}<b class="pos">${rupee(sc.good)}</b></div>
           <div class="exp">${t("riskAdj")}<b>${rupee(sc.expected)}</b></div>
         </div>
+        <details class="cropmore" ${i === 0 ? "open" : ""}><summary>${ic("list-checks")}${T2("Full details: cost, risk, sowing, yield", "पूरा हिसाब: खर्च, जोखिम, बुवाई, उपज")}</summary>
         <div class="money">
           <div><div class="l">${t("totalCost")}</div><b>${rupee(sc.costMid * acres)}</b><div class="s">${rupee(sc.costMid)} ${t("perAcre")}</div></div>
           <div><div class="l">${t("priceUsed")}</div><b>${rupee(x.pp.price)} / q</b><div class="s">${t("basis_" + x.pp.basis)}${c.msp && x.pp.basis !== "msp" ? `, MSP ${rupee(c.msp)}` : ""}<br>${liveTxt}</div></div>
@@ -1573,6 +1582,7 @@ async function renderAdvice() {
           <div><b>${T2("Usual yield", "सामान्य उपज")}:</b> ${c.yield[0]}–${c.yield[1]} ${T2("quintals an acre", "क्विंटल प्रति एकड़")}</div>
           ${rdf ? `<div><b>${T2("Fertiliser (general dose)", "खाद (सामान्य मात्रा)")}:</b> ${T2(`nitrogen ${pa(rdf[0])}, phosphorus ${pa(rdf[1])}, potash ${pa(rdf[2])} kg an acre. Your Soil Health Card gives the right dose for your field.`, `नाइट्रोजन ${pa(rdf[0])}, फॉस्फोरस ${pa(rdf[1])}, पोटाश ${pa(rdf[2])} किलो प्रति एकड़। आपके खेत की सही मात्रा मृदा स्वास्थ्य कार्ड से निकलेगी।`)}</div>` : ""}
           <div><b>${t("varieties")}:</b> ${esc(c.varieties)}</div>${c.priceNote ? `<div><i>${esc(c.priceNote)}</i></div>` : ""}</div>
+        </details>
         <details class="whatif"><summary>${ic("sliders-horizontal")}${t("whatIf")}</summary>
           <div class="sl"><span>${t("yieldPA")}</span><input type="range" data-k="yield" min="0" max="${yMax}" step="0.5" value="${w.yield ?? sc.yMid}"><span class="num v-yield">${(w.yield ?? sc.yMid).toFixed(1)}</span></div>
           <div class="sl"><span>${t("pricePQ")}</span><input type="range" data-k="price" min="0" max="${pMax}" step="25" value="${w.price ?? sc.price}"><span class="num v-price">${rupee(w.price ?? sc.price)}</span></div>
@@ -1591,9 +1601,9 @@ async function renderAdvice() {
       </div>
     </article>`;
   }).join("") + (recs.length > SHOW ? `<button class="btn line" id="moreCrops" type="button">${T2(`Show ${recs.length - SHOW} more crops`, `बाकी ${recs.length - SHOW} फसलें दिखाएं`)}</button>` : "");
-  if ($("#moreCrops")) $("#moreCrops").onclick = () => { $$("#advice .more-crop").forEach((el) => el.classList.remove("hidden")); $("#moreCrops").remove(); };
+  if ($("#moreCrops")) $("#moreCrops").onclick = () => { $$("#adviceList .more-crop").forEach((el) => el.classList.remove("hidden")); $("#moreCrops").remove(); };
 
-  $$("#advice .crop").forEach((el) => {
+  $$("#adviceList .crop").forEach((el) => {
     const id = el.dataset.crop;
     const row = recs.find((x) => x.crop.id === id);
     const upd = () => {
@@ -1611,7 +1621,7 @@ async function renderAdvice() {
     $$("input[type=range]", el).forEach((s) => (s.oninput = upd));
     $(".reset", el).onclick = () => { delete whatIf[id]; renderAdvice(); };
   });
-  $$("#advice [data-goto]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); state.techFocus = a.dataset.goto; showTab("techniques"); }));
+  $$("#adviceList [data-goto]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); state.techFocus = a.dataset.goto; showTab("techniques"); }));
 }
 
 function renderCalendar(rows) {
