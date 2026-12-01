@@ -1898,3 +1898,38 @@ details.cropmore > :last-child { margin-bottom: 0.8rem; }
 .sw-li-t small { font-size: 0.8rem; color: var(--soil-2); overflow-wrap: anywhere; }
 .sw-li-c { font-weight: 650; font-size: 0.92rem; white-space: nowrap; }
 .sw-list .linkbtn { padding: 0.3rem; color: var(--soil-2); }
+
+/* ---------- methods used and next-season suggestions ---------- */
+.sw-meth{margin:10px 0 0;border-top:1px solid var(--line,#e3e6e4);padding-top:8px}
+.sw-meth>summary{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.95rem;cursor:pointer;list-style:none;padding:6px 0;color:var(--ink,#1d2a24)}
+.sw-meth>summary::-webkit-details-marker{display:none}
+.sw-meth>summary svg{width:18px;height:18px;color:var(--brand,#146c43)}
+.mpick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.mchip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line,#d9dedb);background:var(--card,#fff);color:var(--ink,#1d2a24);font:inherit;font-size:.86rem;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+.mchip svg{width:16px;height:16px;flex:none;opacity:.8}
+.mchip:active{transform:scale(.97)}
+.mchip.on{background:var(--brand,#146c43);border-color:var(--brand,#146c43);color:#fff}
+.mchip.on svg{opacity:1}
+.mgroup{display:flex;align-items:center;gap:6px;margin:12px 0 2px;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--muted,#5f6b65)}
+.mgroup svg{width:15px;height:15px}
+.farmmeth .mused{display:flex;flex-wrap:wrap;gap:8px}
+.mtag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:0;background:color-mix(in srgb,var(--brand,#146c43) 12%,transparent);color:var(--brand,#146c43);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer}
+.mtag svg{width:16px;height:16px}
+.sug-hint{margin:-4px 0 10px}
+.suglist{display:grid;gap:10px}
+.sug{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--card,#fff);box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);border:1px solid var(--line,#e6e9e7)}
+.sug-ic{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--t,#146c43) 14%,transparent);color:var(--t,#146c43)}
+.sug-ic svg{width:24px;height:24px}
+.sug-b{min-width:0;flex:1}
+.sug-b small{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--muted,#5f6b65)}
+.sug-b small svg{width:13px;height:13px}
+.sug-b b{display:block;margin:2px 0 4px;font-size:1rem}
+.sug-b p{margin:0 0 10px;font-size:.88rem;line-height:1.45;color:var(--ink2,#3b4742)}
+.sug-act{display:flex;flex-wrap:wrap;gap:8px}
+.sug-act .btn{min-height:38px}
+.tc-used{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--brand,#146c43) 13%,transparent);color:var(--brand,#146c43);font-size:.72rem;font-weight:600;vertical-align:middle}
+.tc-used svg{width:12px;height:12px}
+.usebtn{width:100%;justify-content:center;margin:10px 0 2px}
+.tc-pic .tc-used{position:absolute;right:.5rem;top:.5rem;z-index:2;margin:0;padding:.2rem .55rem;background:var(--green,#146c43);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);font-size:.72rem}
+.tc-pic .tc-done + .tc-used{top:2.6rem}
+label.check{min-height:44px;align-items:center}

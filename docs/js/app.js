@@ -1,27 +1,27 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201153500";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201153500";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201153500";
-import * as Voice from "./voice.js?v=20261201153500";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201153500";
-import * as Pheno from "./phenology.js?v=20261201153500";
-import { askIntent, cropInText } from "./ask.js?v=20261201153500";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201153500";
-import * as Land from "./landtype.js?v=20261201153500";
-import * as Farmer from "./farmer.js?v=20261201153500";
-import * as Remote from "./remote.js?v=20261201153500";
-import * as Dir from "./directory.js?v=20261201153500";
-import * as Planner from "./planner.js?v=20261201153500";
-import * as Doctor from "./doctor.js?v=20261201153500";
-import * as Field from "./field.js?v=20261201153500";
-import * as RS from "./rs.js?v=20261201153500";
-import * as src from "./sources.js?v=20261201153500";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201153500";
-import * as card from "./soilcard.js?v=20261201153500";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201153500";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201153500";
-import * as A from "./art.js?v=20261201153500";
-import * as Sown from "./sown.js?v=20261201153500";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201153500";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20261201180000";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20261201180000";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20261201180000";
+import * as Voice from "./voice.js?v=20261201180000";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20261201180000";
+import * as Pheno from "./phenology.js?v=20261201180000";
+import { askIntent, cropInText } from "./ask.js?v=20261201180000";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20261201180000";
+import * as Land from "./landtype.js?v=20261201180000";
+import * as Farmer from "./farmer.js?v=20261201180000";
+import * as Remote from "./remote.js?v=20261201180000";
+import * as Dir from "./directory.js?v=20261201180000";
+import * as Planner from "./planner.js?v=20261201180000";
+import * as Doctor from "./doctor.js?v=20261201180000";
+import * as Field from "./field.js?v=20261201180000";
+import * as RS from "./rs.js?v=20261201180000";
+import * as src from "./sources.js?v=20261201180000";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20261201180000";
+import * as card from "./soilcard.js?v=20261201180000";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20261201180000";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO } from "./images.js?v=20261201180000";
+import * as A from "./art.js?v=20261201180000";
+import * as Sown from "./sown.js?v=20261201180000";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20261201180000";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -1114,6 +1114,43 @@ const sownEntryText = (e) => {
   if (e.note) parts.push(e.note);
   return parts.join(" · ");
 };
+/* methods the farmer already uses (per crop record and for the whole farm), and what to try next */
+let farmMethods = (() => { try { const v = JSON.parse(localStorage.getItem("km-methods") || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } })();
+const saveFarmMethods = () => { try { localStorage.setItem("km-methods", JSON.stringify(farmMethods)); } catch {} };
+const usedSet = () => Sown.usedMethods(sown, farmMethods);
+function nextSuggestions() {
+  let relevant = new Set();
+  try { relevant = relevantTechniques({ district: state.district, soil: adviceSoil(), cardDone: Object.keys(state.card).length > 0, topCrops: [] }); } catch {}
+  return Sown.suggestNext({ records: sown, used: usedSet(), crops: Object.fromEntries(CROPS.map((c) => [c.id, c])), rdf: card.RDF, gwStressed: state.district?.gw === "stressed", cardDone: Object.keys(state.card).length > 0, relevant, today: isoToday() })
+    .filter((x) => TECHNIQUES.some((t) => t.id === x.id));
+}
+const techIcon = (t) => A.TECH_ICON[t.id] || CATEGORIES[t.cat].icon;
+const methodChip = (t, on) => `<button type="button" class="mchip ${on ? "on" : ""}" data-m="${t.id}" aria-pressed="${on}">${ic(on ? "check" : techIcon(t))}<span>${esc(L_(t))}</span></button>`;
+const forCrop = (cropId) => TECHNIQUES.filter((t) => t.crops.includes(cropId) || t.crops.length === 0 || t.crops.length >= 10);
+const methodsBlock = (r) => {
+  const used = new Set(r.methods || []), list = forCrop(r.crop).sort((a, b) => (used.has(b.id) ? 1 : 0) - (used.has(a.id) ? 1 : 0));
+  return `<details class="sw-meth" ${state.methOpen === r.id ? "open" : ""}><summary>${ic("book-open-text")}${T2(`Methods used on this crop (${used.size})`, `इस फसल में अपनाए तरीके (${used.size})`)}</summary>
+    <p class="hint">${T2("Tap every method you used on this crop. The suggestions for next season use this.", "इस फसल में जो-जो तरीका अपनाया उस पर दबाएं। अगले मौसम के सुझाव इसी से बनते हैं।")}</p>
+    <div class="mpick">${list.map((t) => methodChip(t, used.has(t.id))).join("")}</div></details>`;
+};
+function suggestHTML(list) {
+  if (!list.length) return "";
+  return `<h3 class="sec">${T2("Suggested for your next season", "अगले मौसम के लिए सुझाव")}</h3>
+    <p class="hint sug-hint">${T2("Picked from your own crop records: what you grew, what you spent, the fertiliser you gave and the methods you already use.", "आपके अपने फसल रिकॉर्ड से चुने गए: आपने क्या उगाया, क्या खर्च किया, कितनी खाद दी और कौन से तरीके पहले से अपनाते हैं।")}</p>
+    <div class="suglist">${list.map((x) => { const t = TECHNIQUES.find((y) => y.id === x.id), cat = CATEGORIES[t.cat];
+      return `<article class="sug tone-${TECH_TONE[t.cat]}"><span class="sug-ic">${ic(techIcon(t))}</span><div class="sug-b"><small>${ic(cat.icon)}${L_(cat)}</small><b>${esc(L_(t))}</b><p>${esc(L_(x))}</p>
+        <div class="sug-act"><button type="button" class="btn sm" data-see="${t.id}">${ic("book-open-text")}${T2("See how", "कैसे करें")}</button><button type="button" class="btn line sm" data-useit="${t.id}">${ic("check")}${T2("I already do this", "यह पहले से करता हूं")}</button></div></div></article>`; }).join("")}</div>`;
+}
+function farmMethodsHTML() {
+  const used = usedSet(), mine = TECHNIQUES.filter((t) => used.has(t.id));
+  return `<h3 class="sec">${T2("Methods you use", "आप कौन से तरीके अपनाते हैं")}</h3>
+    <div class="card farmmeth">
+      ${mine.length ? `<div class="mused">${mine.map((t) => `<button type="button" class="mtag" data-see="${t.id}">${ic(techIcon(t))}${esc(L_(t))}</button>`).join("")}</div>` : `<p class="hint">${T2("None marked yet. Mark the methods you already use, so the suggestions skip them.", "अभी कोई नहीं चुना। जो तरीके पहले से अपनाते हैं उन्हें चुनें, ताकि सुझाव उन्हें छोड़ दें।")}</p>`}
+      <details class="sw-meth" ${state.methOpen === "farm" ? "open" : ""}><summary>${ic("pencil-line")}${T2("Mark methods used on the whole farm", "पूरे खेत पर अपनाए तरीके चुनें")}</summary>
+        ${Object.entries(CATEGORIES).map(([k, v]) => { const ts = TECHNIQUES.filter((t) => t.cat === k); return `<p class="mgroup">${ic(v.icon)}${L_(v)}</p><div class="mpick" data-farm>${ts.map((t) => methodChip(t, farmMethods.includes(t.id) || used.has(t.id) && sown.some((r) => (r.methods || []).includes(t.id)))).join("")}</div>`; }).join("")}
+      </details>
+    </div>`;
+}
 function sownGrowingCard(r, today) {
   const crop = sownCrop(r), s = Sown.summary(r, crop, card.RDF[r.crop], today);
   const field = state.fields.find((f) => f.id === r.fieldId);
@@ -1152,6 +1189,7 @@ function sownGrowingCard(r, today) {
       </form>
     </details>
     ${r.inputs.length ? `<ul class="sw-list">${r.inputs.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map((e) => `<li><span class="sw-li-ic" style="background:${KIND_TONE[e.kind]}">${ic(Sown.KINDS[e.kind].icon)}</span><span class="sw-li-t"><b>${L_(Sown.KINDS[e.kind])}</b><small>${fmtDate(e.date)}${sownEntryText(e) ? " · " + esc(sownEntryText(e)) : ""}</small></span>${+e.cost > 0 ? `<span class="sw-li-c">${rupee(+e.cost)}</span>` : ""}<button type="button" class="linkbtn" data-edrop="${e.id}" aria-label="${T2("Remove", "हटाएं")}">${ic("x")}</button></li>`).join("")}</ul>` : `<p class="hint">${T2("Nothing added yet. Add the seed, each fertiliser, irrigation and spray as you go, with its cost.", "अभी कुछ नहीं जोड़ा। बीज, हर खाद, सिंचाई और छिड़काव उसके खर्च के साथ जोड़ते रहें।")}</p>`}
+    ${methodsBlock(r)}
     <details class="sw-harv"><summary>${ic("wheat")}${T2("Crop harvested? Close this season", "फसल कट गई? यह मौसम बंद करें")}</summary>
       <form class="sw-hform"><div class="sw-grid">
         <label class="f"><span>${T2("Harvest date", "कटाई की तारीख़")}</span><input class="hvDate" type="date" value="${today}" max="${today}" min="${r.sownOn}"></label>
@@ -1172,6 +1210,7 @@ function sownPastCard(r) {
       <div><small>${T2("Income", "आमदनी")}</small><b>${s.income != null ? rupee(s.income) : "—"}</b><small>${T2("in all", "कुल")}</small></div>
       <div class="${s.profit != null && s.profit < 0 ? "neg" : "pos"}"><small>${T2("Left after costs", "खर्च के बाद बचा")}</small><b>${s.profit != null ? rupee(s.profitPerAcre ?? s.profit) : "—"}</b><small>${s.profitPerAcre != null ? T2("per acre", "प्रति एकड़") : T2("in all", "कुल")}</small></div>
     </div>
+    ${methodsBlock(r)}
     ${s.income == null ? `<p class="hint">${T2("Add the price you got to see income and what was left.", "आमदनी और बचत देखने के लिए मिला भाव जोड़ें।")}</p>` : ""}
     <details class="sw-more"><summary>${ic("list-checks")}${T2(`What went in (${r.inputs.length})`, `क्या-क्या लगा (${r.inputs.length})`)}</summary>
       <ul class="sw-list">${r.inputs.slice().sort((a, b) => a.date.localeCompare(b.date)).map((e) => `<li><span class="sw-li-ic" style="background:${KIND_TONE[e.kind]}">${ic(Sown.KINDS[e.kind].icon)}</span><span class="sw-li-t"><b>${L_(Sown.KINDS[e.kind])}</b><small>${fmtDate(e.date)}${sownEntryText(e) ? " · " + esc(sownEntryText(e)) : ""}</small></span>${+e.cost > 0 ? `<span class="sw-li-c">${rupee(+e.cost)}</span>` : ""}</li>`).join("")}</ul>
@@ -1201,6 +1240,7 @@ function renderCrops() {
   box.innerHTML = `<p class="hint">${T2("Write down a crop that is already in your field and everything you put into it: seed, fertiliser, water, sprays, labour and machines, with the cost. The app adds up the money, the fertiliser and the days, and keeps every past crop as history. All of it stays on this phone.", "जो फसल खेत में पहले से है उसे और उसमें लगी हर चीज़ लिखें: बीज, खाद, पानी, छिड़काव, मज़दूरी और मशीन, खर्च के साथ। ऐप पैसा, खाद और दिन जोड़ता है, और हर पुरानी फसल इतिहास में रखता है। यह सब इसी फ़ोन में रहता है।")}</p>
     ${state.cropAdd || !sown.length ? addForm : `<button class="btn big" type="button" id="cropAddBtn">${ic("plus")}${T2("Add a crop already sown", "पहले से बोई फसल जोड़ें")}</button>`}
     ${growing.length ? `<h3 class="sec">${T2("In the field now", "अभी खेत में")}</h3>${growing.map((r) => sownGrowingCard(r, today)).join("")}` : ""}
+    ${sown.length ? farmMethodsHTML() + suggestHTML(nextSuggestions().slice(0, 6)) : ""}
     ${past.length ? `<h3 class="sec">${T2("Past crops", "पुरानी फसलें")}</h3>${past.map(sownPastCard).join("")}` : ""}`;
   // add a crop
   if ($("#cropAddBtn")) $("#cropAddBtn").onclick = () => { state.cropAdd = true; renderCrops(); $("#caCrop")?.focus(); };
@@ -1265,6 +1305,27 @@ function renderCrops() {
       saveSown(); toast(T2(`${sownName(r)} moved to past crops.`, `${sownName(r)} पुरानी फसलों में चली गई।`), 3000); renderCrops();
     };
   });
+  // methods used: per crop, and for the whole farm
+  $$("#cropsBox .sw-meth").forEach((d) => d.addEventListener("toggle", () => { const id = d.closest("[data-rid]")?.dataset.rid || "farm"; if (d.open) state.methOpen = id; else if (state.methOpen === id) state.methOpen = null; }));
+  $$("#cropsBox .mpick [data-m]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.m, holder = b.closest("[data-rid]");
+    if (holder && !b.closest("[data-farm]")) {
+      const r = sown.find((x) => x.id === holder.dataset.rid); if (!r) return;
+      r.methods = r.methods || [];
+      r.methods = r.methods.includes(id) ? r.methods.filter((x) => x !== id) : [...r.methods, id];
+      saveSown(); state.methOpen = r.id;
+    } else {
+      farmMethods = farmMethods.includes(id) ? farmMethods.filter((x) => x !== id) : [...farmMethods, id];
+      saveFarmMethods(); state.methOpen = "farm";
+    }
+    const y = window.scrollY; renderCrops(); window.scrollTo(0, y);
+  }));
+  $$("#cropsBox [data-see]").forEach((b) => (b.onclick = () => openTech(b.dataset.see)));
+  $$("#cropsBox [data-useit]").forEach((b) => (b.onclick = () => {
+    if (!farmMethods.includes(b.dataset.useit)) farmMethods.push(b.dataset.useit);
+    saveFarmMethods(); toast(T2("Marked as a method you use. The next suggestion takes its place.", "आपके तरीकों में जोड़ा। उसकी जगह अगला सुझाव आएगा।"), 3000);
+    const y = window.scrollY; renderCrops(); window.scrollTo(0, y);
+  }));
 }
 
 /* ---------------- My farm: every saved field with its last result and its diary ---------------- */
@@ -1328,7 +1389,7 @@ function renderFarm0() {
   });
   // backup: every saved field with its diary, as one file the farmer keeps
   $("#backupBtn").onclick = () => {
-    const blob = new Blob([JSON.stringify({ app: "krishi-mitra-haryana", saved: new Date().toISOString(), fields: state.fields, sown }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "krishi-mitra-haryana", saved: new Date().toISOString(), fields: state.fields, sown, methods: farmMethods }, null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `krishi-mitra-fields-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   $("#restoreFile").onchange = async (e) => {
@@ -1340,6 +1401,7 @@ function renderFarm0() {
       const haveS = new Set(sown.map((x) => x.id)); let addedS = 0;
       crops.forEach((x) => { if (!haveS.has(x.id)) { sown.push(x); addedS++; } });
       if (addedS) saveSown();
+      if (Array.isArray(j.methods)) { const m0 = farmMethods.length; j.methods.filter((x) => typeof x === "string" && !farmMethods.includes(x)).forEach((x) => farmMethods.push(x)); if (farmMethods.length !== m0) saveFarmMethods(); }
       if (!list || !list.length) { toast(T2(`${addedS} crop record(s) added from the backup.`, `बैकअप से ${addedS} फसल रिकॉर्ड जोड़े गए।`), 4000); renderFarm(); return; }
       // add fields that are not here yet; never overwrite what is on the phone
       const have = new Set(state.fields.map((x) => x.param)); let added = 0;
@@ -1967,6 +2029,9 @@ function renderTechniques() {
   let top = [];
   try { top = recommend({ season: state.season, district: state.district, soil, water: $("#water").value, risk: $("#risk").value, acres: 1, prices: state.prices }).slice(0, 3).map((x) => x.crop.id); } catch {}
   const rel = (techRel = relevantTechniques({ district: state.district, soil, uneven, cardDone: Object.keys(state.card).length > 0, topCrops: top }));
+  if (sown.length) { try { nextSuggestions().filter((x) => x.score >= 50).slice(0, 6).forEach((x) => rel.add(x.id)); } catch {} }
+  const usedNow = usedSet();
+  usedNow.forEach((id) => rel.delete(id));
   if (!$("#techProg")) { const d = document.createElement("div"); d.id = "techProg"; $("#techList").before(d); }
   const done = TECHNIQUES.filter((x) => techLearned.includes(x.id)).length;
   $("#techProg").innerHTML = `<div class="tprog card">${ring(done, TECHNIQUES.length)}<div><b>${T2(`${done} of ${TECHNIQUES.length} methods learned`, `${TECHNIQUES.length} में से ${done} तरीके सीखे`)}</b><small>${done === TECHNIQUES.length ? T2("Every method done. Well learned.", "सारे तरीके पूरे। बहुत बढ़िया।") : T2(`Open a method, follow its steps, then mark it learned. ${rel.size} suit your field.`, `कोई तरीका खोलें, उसके कदम देखें, फिर 'सीख लिया' दबाएं। ${rel.size} आपके खेत के लिए ठीक हैं।`)}</small></div></div>`;
@@ -1985,7 +2050,7 @@ function renderTechniques() {
   $("#techList").innerHTML = list.map((tq) => {
     const cat = CATEGORIES[tq.cat], amt = supportAmount(tq), learned = techLearned.includes(tq.id);
     return `<button type="button" class="tcard ${learned ? "learned" : ""}" id="tech-${tq.id}" data-tech="${tq.id}">
-      <span class="tc-pic">${techPic(tq)}<span class="tc-cat">${ic(cat.icon)}${L_(cat)}</span>${rel.has(tq.id) ? `<span class="tc-star">${ic("star")}${t("forYou")}</span>` : ""}${learned ? `<span class="tc-done" title="${T2("Learned", "सीख लिया")}">${ic("check")}</span>` : ""}</span>
+      <span class="tc-pic">${techPic(tq)}<span class="tc-cat">${ic(cat.icon)}${L_(cat)}</span>${rel.has(tq.id) ? `<span class="tc-star">${ic("star")}${t("forYou")}</span>` : ""}${learned ? `<span class="tc-done" title="${T2("Learned", "सीख लिया")}">${ic("check")}</span>` : ""}${usedNow.has(tq.id) ? `<span class="tc-used">${ic("circle-check")}${T2("You use this", "आप करते हैं")}</span>` : ""}</span>
       <span class="tc-body"><b>${esc(L_(tq))}</b><small>${esc(L_(tq.what))}</small>
         <span class="tc-meta">${amt ? `<span class="tc-amt">${ic("gift")}${esc(amt)}</span>` : ""}<span>${ic("list-checks")}${T2(`${L_(tq.steps).length} steps`, `${L_(tq.steps).length} कदम`)}</span></span></span>
     </button>`;
@@ -2015,6 +2080,7 @@ function openTech(id) {
       <div class="stepper" id="tsStep"></div>
       ${tq.subsidy ? `<div class="ts-support">${ic("landmark")}<div>${amt ? `<b>${esc(amt)}</b>` : ""}<span>${esc(L_(tq.subsidy))}</span></div></div>` : ""}
       ${crops.length ? `<h3 class="ts-h">${ic("sprout")}${T2("Crops it suits", "किन फसलों में")}</h3><div class="ts-crops">${crops.map((c) => `<span>${ic(A.CROP_ICON[c.id] || "sprout")}${esc(L_(c))}</span>`).join("")}</div>` : ""}
+      <button type="button" class="btn line usebtn" id="tsUse">${ic(usedSet().has(tq.id) ? "circle-check" : "plus")}${usedSet().has(tq.id) ? T2("You use this method", "यह तरीका आप अपनाते हैं") : T2("I use this method on my farm", "यह तरीका मैं अपने खेत पर अपनाता हूं")}</button>
       <div class="ts-act"><a class="btn" href="${tq.video}" target="_blank" rel="noopener">${ic("play")}${t("watch")}</a><a class="btn line" href="${tq.link}" target="_blank" rel="noopener">${ic("external-link")}${t("official")}</a></div>
     </div>`;
   const paint = () => {
@@ -2033,6 +2099,15 @@ function openTech(id) {
     $$("#tsStep .st-dots [data-k]").forEach((b) => (b.onclick = () => { k = +b.dataset.k; paint(); }));
   };
   paint();
+  $("#tsUse").onclick = () => {
+    const on = farmMethods.includes(tq.id);
+    if (on) farmMethods = farmMethods.filter((x) => x !== tq.id); else if (!usedSet().has(tq.id)) farmMethods.push(tq.id);
+    else { toast(T2("This method is marked on one of your crop records. Change it there.", "यह तरीका आपके किसी फसल रिकॉर्ड में चुना है। वहीं बदलें।"), 3500); return; }
+    saveFarmMethods();
+    const now = usedSet().has(tq.id);
+    $("#tsUse").innerHTML = `${ic(now ? "circle-check" : "plus")}${now ? T2("You use this method", "यह तरीका आप अपनाते हैं") : T2("I use this method on my farm", "यह तरीका मैं अपने खेत पर अपनाता हूं")}`;
+    if (state.tab === "techniques") renderTechniques(); if (state.tab === "crops") renderCrops();
+  };
   // swipe left and right on the step card
   let x0 = null;
   const st = $("#tsStep");

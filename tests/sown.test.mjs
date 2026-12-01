@@ -85,3 +85,34 @@ test("clean drops broken records and entries", () => {
   assert.equal(out[0].inputs.length, 1);
   assert.deepEqual(clean("nope"), []);
 });
+
+import { usedMethods, suggestNext } from "../docs/js/sown.js";
+
+test("used methods combine crop records and the farm list", () => {
+  const u = usedMethods([{ methods: ["dsr"] }, { methods: ["awd", "dsr"] }, {}], ["solarpump"]);
+  assert.deepEqual([...u].sort(), ["awd", "dsr", "solarpump"]);
+});
+
+test("suggestions come from the farmer's own records and skip what is used", () => {
+  const records = [
+    { id: "1", crop: "paddy", sownOn: "2026-06-20", acres: 1, methods: ["dsr"], inputs: [
+      { id: "a", kind: "fert", product: "urea", qty: 4, unit: "bag", cost: 1100 },   // 82.8 kg N on 1 acre, dose is about 61
+      { id: "b", kind: "spray", cost: 900 }, { id: "c", kind: "spray", cost: 900 }, { id: "d", kind: "spray", cost: 900 },
+      { id: "e", kind: "water", qty: 10, unit: "times", cost: 4000 } ],
+      harvest: { on: "2026-10-20", quintals: 20, price: 100 } },                     // income 2,000: a loss
+    { id: "2", crop: "wheat", sownOn: "2026-11-10", acres: 1, inputs: [] },
+  ];
+  const s = suggestNext({ records, used: usedMethods(records, ["insurance"]), crops: { paddy: { duration: 130 }, wheat: { duration: 145 } }, rdf: { paddy: [150, 60, 60], wheat: [150, 60, 30] }, gwStressed: true, cardDone: false, relevant: new Set(["laser"]), today: "2026-12-01" });
+  const ids = s.map((x) => x.id);
+  assert.ok(!ids.includes("dsr"), "already used");
+  assert.ok(!ids.includes("insurance"), "used on the farm");
+  for (const id of ["awd", "happyseeder", "lcc", "ipm", "drip", "fpo", "summermoong", "mpmv", "shc", "laser"]) assert.ok(ids.includes(id), id);
+  assert.equal(new Set(ids).size, ids.length, "no repeats");
+  assert.ok(ids.indexOf("dsr") === -1 && ids[0] !== "laser", "district-only picks rank below record-based ones");
+  assert.ok(s.every((x) => x.en && x.hi));
+});
+
+test("no records still gives general picks", () => {
+  const s = suggestNext({ records: [], used: new Set(), crops: {}, rdf: {}, gwStressed: false, cardDone: true, relevant: new Set(["drip"]), today: "2026-12-01" });
+  assert.deepEqual(s.map((x) => x.id), ["drip"]);
+});
