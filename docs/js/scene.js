@@ -1,6 +1,6 @@
 // The little farm in the black top panel: which crop grows there and how far, the time of day in Haryana,
 // and today's weather. Plain functions, so they can be tested; app.js draws the result.
-import { daysSince, stageOf } from "./sown.js";
+import { daysSince, stageOf } from "./sown.js?v=20261231081349";
 
 /** how each crop is drawn in the panel */
 export const KIND = {
