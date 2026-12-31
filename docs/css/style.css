@@ -2445,7 +2445,7 @@ html[lang="hi"] .top .brand h1 { font-family: "Anek KM", var(--sans); font-size:
 [data-phase="night"] .ts-stars { opacity: 0.75; animation: twinkle 4s ease-in-out infinite alternate; }
 @keyframes twinkle { to { opacity: 0.4; } }
 .ts-moon { top: 9px; right: 22%; width: 13px; height: 13px; border-radius: 50%; box-shadow: -4px 2px 0 0 #e9ecef; transform: rotate(-20deg); }
-[data-phase="night"] .ts-moon { opacity: 0.9; }
+[data-phase="night"] .ts-moon { opacity: 1; }
 /* day: a soft sun travelling across the sky with the real time */
 .ts-sun { width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #f3efe2; box-shadow: 0 0 14px 4px rgba(243, 239, 226, 0.35); }
 [data-phase="day"] .ts-sun, [data-phase="dawn"] .ts-sun, [data-phase="dusk"] .ts-sun { opacity: 0.85; }
@@ -2513,3 +2513,4 @@ code,kbd,samp,pre{font-variant-numeric:slashed-zero tabular-nums}
 blockquote,q,.quote{hanging-punctuation:first last}
 mark{padding:.06em .22em;margin-inline:-.22em;border-radius:.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 :where(a,button,input,select,textarea,summary,[tabindex]):where(:focus-visible){outline:2px solid currentColor;outline-offset:3px}
+#wName:focus-visible{outline:2px solid currentColor;outline-offset:3px}
