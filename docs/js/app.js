@@ -1,29 +1,29 @@
-import { t, getLang, setLang, rupee } from "./i18n.js?v=20270101182425";
-import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20270101182425";
-import { DISTRICTS, nearestDistrict } from "./districts.js?v=20270101182425";
-import * as Voice from "./voice.js?v=20270101182425";
-import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20270101182425";
-import * as Pheno from "./phenology.js?v=20270101182425";
-import { askIntent, cropInText } from "./ask.js?v=20270101182425";
-import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20270101182425";
-import * as Land from "./landtype.js?v=20270101182425";
-import * as Farmer from "./farmer.js?v=20270101182425";
-import * as Remote from "./remote.js?v=20270101182425";
-import * as Dir from "./directory.js?v=20270101182425";
-import * as Planner from "./planner.js?v=20270101182425";
-import * as Doctor from "./doctor.js?v=20270101182425";
-import * as Field from "./field.js?v=20270101182425";
-import * as RS from "./rs.js?v=20270101182425";
-import * as src from "./sources.js?v=20270101182425";
-import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20270101182425";
-import * as card from "./soilcard.js?v=20270101182425";
-import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20270101182425";
-import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20270101182425";
-import * as A from "./art.js?v=20270101182425";
-import * as Work from "./fieldwork.js?v=20270101182425";
-import * as Scene from "./scene.js?v=20270101182425";
-import * as Sown from "./sown.js?v=20270101182425";
-import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20270101182425";
+import { t, getLang, setLang, rupee } from "./i18n.js?v=20270101184033";
+import { CROPS, SEASONS, COST_LABELS, MSP_SOURCE } from "./crops.js?v=20270101184033";
+import { DISTRICTS, nearestDistrict } from "./districts.js?v=20270101184033";
+import * as Voice from "./voice.js?v=20270101184033";
+import { ARCGIS_KEY, READ_ALOUD } from "./config.js?v=20270101184033";
+import * as Pheno from "./phenology.js?v=20270101184033";
+import { askIntent, cropInText } from "./ask.js?v=20270101184033";
+import { HARYANA, nearHaryana, INDIA_BOUNDS } from "./haryana.js?v=20270101184033";
+import * as Land from "./landtype.js?v=20270101184033";
+import * as Farmer from "./farmer.js?v=20270101184033";
+import * as Remote from "./remote.js?v=20270101184033";
+import * as Dir from "./directory.js?v=20270101184033";
+import * as Planner from "./planner.js?v=20270101184033";
+import * as Doctor from "./doctor.js?v=20270101184033";
+import * as Field from "./field.js?v=20270101184033";
+import * as RS from "./rs.js?v=20270101184033";
+import * as src from "./sources.js?v=20270101184033";
+import { recommend, upcomingSeason, weatherAlerts, interpretSeries, uniformity, livePrice, planningPrice } from "./advisor.js?v=20270101184033";
+import * as card from "./soilcard.js?v=20270101184033";
+import { TECHNIQUES, CATEGORIES, relevantTechniques } from "./techniques.js?v=20270101184033";
+import { PHOTOS, CROP_PHOTO, TECH_PHOTO, HERO, heroURL, heroSrcset } from "./images.js?v=20270101184033";
+import * as A from "./art.js?v=20270101184033";
+import * as Work from "./fieldwork.js?v=20270101184033";
+import * as Scene from "./scene.js?v=20270101184033";
+import * as Sown from "./sown.js?v=20270101184033";
+import { exposures, scenarios, MARKET, HAZARD_LABEL, INCENTIVE_LABEL } from "./risk.js?v=20270101184033";
 
 // Reading aloud is switched off (config.js): the speaker buttons, the sound switch and the reading bar are hidden. The microphone stays.
 document.documentElement.classList.toggle("noread", !READ_ALOUD);
@@ -1415,8 +1415,8 @@ function appendReset(box) {
 async function resetApp() {
   try { Object.keys(localStorage).filter((k) => k.startsWith("km-") || k.startsWith("km_")).forEach((k) => localStorage.removeItem(k)); } catch {}
   try { sessionStorage.clear(); } catch {}
-  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
-  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch {}
+  try { if (window.caches) for (const k of (await caches.keys()).filter((k) => k.startsWith("km-"))) await caches.delete(k); } catch {}   // other apps share this address
+  try { if (navigator.serviceWorker) { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); } } catch {}
   location.replace(location.pathname);
 }
 // light or dark screen, on the My farm page (the top bar keeps only what is used every day)
